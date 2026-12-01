@@ -61,8 +61,9 @@
   @apply flex-1 overflow-y-auto px-4 py-5;
   scrollbar-width: thin;
 }
-.admin .admin-nav-group {
-  margin-top: 28px;
+.admin .admin-nav-groups {
+  display: grid;
+  gap: 28px;
 }
 .admin .admin-nav-heading {
   @apply px-2 mb-2 text-xs font-semibold text-gray-400;
@@ -71,11 +72,7 @@
 .admin .admin-nav-link {
   @apply flex items-center rounded-md p-2 text-sm font-semibold text-gray-400;
   gap: 12px;
-  margin-top: 4px;
   line-height: 24px;
-}
-.admin .admin-nav-link:first-child {
-  margin-top: 0;
 }
 .admin .admin-nav-link svg {
   @apply w-6 h-6 text-gray-400;
@@ -271,6 +268,12 @@
 }
 .admin .admin-button:hover {
   @apply bg-indigo-500;
+}
+.admin .admin-button-leading-icon {
+  gap: 6px;
+}
+.admin .admin-button-leading-icon > svg {
+  margin-left: -2px;
 }
 .admin .admin-button-secondary {
   @apply bg-white text-gray-900;
@@ -605,6 +608,7 @@
 .admin .admin-form-section {
   @apply px-4 py-6 shadow-xs;
   border-radius: 0;
+  outline-color: color-mix(in srgb, theme("colors.gray.900") 5%, transparent);
 }
 .admin .admin-editor-section {
   @apply grid pb-10 mb-10 border-b border-gray-200;
@@ -854,7 +858,7 @@
   @apply mx-4;
 }
 .admin .admin-mobile-menu {
-  @apply fixed p-0 border-0;
+  @apply fixed p-0 border-0 overflow-hidden;
   inset: 0;
   width: 100%;
   max-width: none;
@@ -1132,10 +1136,12 @@
   @apply bg-gray-100 rounded-lg overflow-hidden;
   position: relative;
   aspect-ratio: 10 / 7;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 .admin .admin-media-preview img {
   @apply block w-full h-full;
+  border-radius: inherit;
+  outline: 1px solid rgba(0, 0, 0, 0.05);
+  outline-offset: -1px;
   object-fit: cover;
 }
 .admin .admin-media-link {
@@ -1798,7 +1804,7 @@
     @apply px-8 py-10;
   }
   .admin .admin-topbar {
-    @apply px-8 shadow-none;
+    @apply px-8;
   }
   .admin .admin-media-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1928,9 +1934,18 @@
 }
 .admin .admin-picker-input button {
   position: absolute;
-  right: 0;
   top: 0;
-  min-height: 36px;
+  bottom: 0;
+  @apply flex items-center px-2 text-gray-400;
+}
+.admin .admin-picker-toggle {
+  @apply right-0 rounded-r-md;
+}
+.admin .admin-picker-clear {
+  right: 36px;
+}
+.admin .admin-picker-input:has(.admin-picker-clear:not([hidden])) input {
+  padding-right: 76px;
 }
 .admin .admin-picker-options {
   @apply absolute bg-white rounded-md py-1 text-base;
@@ -2018,6 +2033,7 @@
 }
 .admin .admin-picture-drawer {
   position: fixed;
+  overflow: hidden;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -2231,5 +2247,103 @@
   .admin .admin-action-menu-items button:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin .admin-dialog {
+    --closed-transform: translateY(1rem);
+    transition:
+      opacity 300ms ease-out,
+      transform 300ms ease-out;
+  }
+  @media (min-width: 640px) {
+    .admin .admin-dialog {
+      --closed-transform: scale(0.95);
+    }
+  }
+  .admin .admin-dialog[data-admin-closing] {
+    opacity: 0;
+    transform: var(--closed-transform);
+    transition-duration: 200ms;
+    transition-timing-function: ease-in;
+  }
+  .admin .admin-mobile-menu {
+    --slide-from: -100%;
+    --slide-duration: 300ms;
+  }
+  .admin .admin-picture-drawer {
+    --slide-from: 100%;
+    --slide-duration: 500ms;
+  }
+  @media (min-width: 640px) {
+    .admin .admin-picture-drawer {
+      --slide-duration: 700ms;
+    }
+  }
+  .admin .admin-mobile-menu-panel,
+  .admin .admin-picture-drawer-shell {
+    transition: transform var(--slide-duration) ease-in-out;
+  }
+  .admin [data-admin-closing] > .admin-mobile-menu-panel,
+  .admin [data-admin-closing] > .admin-picture-drawer-shell {
+    transform: translateX(var(--slide-from));
+  }
+  .admin dialog::backdrop {
+    transition: opacity 300ms ease-out;
+  }
+  .admin dialog[data-admin-closing]::backdrop {
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+  }
+  .admin .admin-mobile-menu::backdrop,
+  .admin .admin-mobile-menu[data-admin-closing]::backdrop {
+    transition: opacity 300ms ease-in-out;
+  }
+  .admin .admin-picture-drawer::backdrop,
+  .admin .admin-picture-drawer[data-admin-closing]::backdrop {
+    transition: opacity 500ms ease-in-out;
+  }
+  @starting-style {
+    .admin .admin-dialog[open] {
+      opacity: 0;
+      transform: var(--closed-transform);
+    }
+    .admin [open] > .admin-mobile-menu-panel,
+    .admin [open] > .admin-picture-drawer-shell {
+      transform: translateX(var(--slide-from));
+    }
+    .admin dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .admin .admin-action-menu::details-content {
+    transition: content-visibility 75ms allow-discrete;
+  }
+  .admin .admin-action-menu[open]::details-content {
+    transition: none;
+  }
+  .admin .admin-action-menu-items {
+    transform-origin: top right;
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+    transition:
+      transform 75ms ease-in,
+      opacity 75ms ease-in;
+  }
+  .admin .admin-action-menu[open] > .admin-action-menu-items {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
+  }
+  @starting-style {
+    .admin .admin-action-menu[open] > .admin-action-menu-items {
+      opacity: 0;
+      transform: scale(0.95);
+    }
   }
 }

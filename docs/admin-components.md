@@ -1,7 +1,7 @@
 # Admin component inventory
 
 The local `application-ui-v4/html` library contains 49 families and 364 HTML
-templates. The admin has explicit source mappings for 34 families (43 variants),
+templates. The admin has explicit source mappings for 34 families (44 variants),
 including native textareas verified in the remaining component audit; 6 more
 have embedded or custom patterns, and 9 remain unused.
 

@@ -1,3 +1,5 @@
+import { dismissDialog } from "./dialogs"
+
 const dialog = document.getElementById("admin-module-search")
 const button = document.querySelector("[data-admin-switcher-open]")
 
@@ -37,13 +39,13 @@ if (dialog && button && typeof dialog.showModal === "function") {
     link.addEventListener("focus", () => select(link))
   })
   input.addEventListener("focus", () => select(null))
-  dialog.querySelector("[data-admin-switcher-close]").addEventListener("click", () => dialog.close())
+  dialog.querySelector("[data-admin-switcher-close]").addEventListener("click", () => dismissDialog(dialog))
   input.addEventListener("input", filter)
   dialog.addEventListener("keydown", (event) => {
     // Dismiss from any control; the close handler restores focus to the opener.
     if (event.key === "Escape") {
       event.preventDefault()
-      dialog.close()
+      dismissDialog(dialog)
       return
     }
     const links = visibleLinks()
@@ -71,7 +73,7 @@ if (dialog && button && typeof dialog.showModal === "function") {
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault()
-      if (dialog.open) dialog.close()
+      if (dialog.open) dismissDialog(dialog)
       else open()
     }
   })

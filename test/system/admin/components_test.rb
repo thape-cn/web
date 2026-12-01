@@ -692,6 +692,16 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       assert_selector '[data-admin-picker-search][value*="Picker browser work"]'
       assert_selector '[data-admin-picker-id][value="99501"]', visible: :hidden
       assert_text "未发布"
+      toggle = find("[data-admin-picker-toggle]")
+      toggle.click
+      assert_selector '[role="listbox"]'
+      assert_equal "true", toggle["aria-expanded"]
+      assert_selector "[data-admin-picker-search]:focus"
+      toggle.click
+      assert_no_selector '[role="listbox"]'
+      assert_equal "false", toggle["aria-expanded"]
+      assert_equal "99501", find("[data-admin-picker-id]", visible: :hidden).value
+      assert_text "未发布"
       find("[data-admin-picker-search]").set("Unfinished query")
       assert page.evaluate_script("document.querySelector('[data-admin-picker-search]').validity.customError")
       find("[data-admin-picker-search]").set("#99501")
@@ -700,6 +710,8 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       assert_selector '[data-admin-picker-search][value*="Picker browser work"]'
       find("[data-admin-picker-clear]").click
       assert_equal "", find("[data-admin-picker-id]", visible: :hidden).value
+      assert_no_selector "[data-admin-picker-clear]"
+      assert_selector "[data-admin-picker-search]:focus"
       find("[data-admin-picker-search]").set("#99501")
       assert_selector '[role="option"]'
       find("[data-admin-picker-search]").send_keys(:arrow_down, :enter)
@@ -747,10 +759,27 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       within("#record-#{picture.id}") { find("[data-admin-picture-open]").click }
       assert_selector "#admin-picture-drawer[open] [data-admin-picture-details]"
       within("#admin-picture-drawer") do
+        assert_selector ".admin-picture-drawer-shell", style: {transform: "none"}
         assert_text "missing-inspector.png"
         assert_selector ".admin-picture-usage-links a[href*='/admin/infos/#{news.id}/edit']"
         assert_selector "[data-admin-media-placeholder]", text: "暂无图片"
         assert_selector "h3", text: "文件信息"
+        if width == 1400
+          transitions = page.evaluate_async_script(<<~JS)
+            const done = arguments[0]
+            const menu = document.querySelector('#admin-picture-drawer details')
+            const panel = menu.querySelector('.admin-action-menu-items')
+            const toggle = menu.querySelector('summary')
+            toggle.click()
+            const enter = panel.getAnimations()
+            Promise.all(enter.map(animation => animation.finished)).then(() => {
+              toggle.click()
+              const leave = panel.getAnimations()
+              done([enter, leave].map(animations => animations.map(animation => animation.transitionProperty).sort()))
+            })
+          JS
+          assert_equal [%w[opacity transform], %w[opacity transform]], transitions
+        end
         assert page.evaluate_script(<<~JS), "The inspector should retain the reference gutter, preview and padding at #{width}px"
           (() => {
             const panel = document.querySelector('.admin-picture-drawer-panel')
@@ -767,6 +796,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
         find("summary").send_keys(:arrow_up)
         assert_selector "details[open]"
         assert_selector ".admin-action-menu-items button:focus", text: "删除"
+        assert_selector ".admin-action-menu-items", style: {transform: "none"}
         menu_layout = page.evaluate_script(<<~JS)
           (() => {
             const menu = document.querySelector('#admin-picture-drawer details[open]')
@@ -803,6 +833,8 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       assert_selector "#admin-confirmation[open]"
       screenshot("picture-inspector-confirm-#{width}")
       within("#admin-confirmation") { click_button "取消" }
+      assert_no_selector "#admin-confirmation[open]"
+      assert_selector "#admin-picture-drawer .admin-action-menu-items button:focus", text: "删除"
       assert Picture.exists?(picture.id)
       assert_selector "#admin-picture-drawer[open]"
       page.send_keys(:escape)

@@ -817,6 +817,13 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
       assert_select "[data-admin-count='#{key}']", text: Admin::Resource.new(key).scope.count.to_s
     end
     assert_select "#admin-module-results [data-admin-command-item]", count: Admin::Resource.all.size
+    assert_select ".admin-navigation", count: 2 do |navigations|
+      navigations.each do |nav|
+        Admin::ApplicationHelper::NAVIGATION_GROUPS.each do |group|
+          assert_select nav, "ul[role='list'][aria-label=?] > li > a", group[:label], count: group[:keys].size
+        end
+      end
+    end
     assert_select "#admin-module-results a[href=?]", edit_admin_tail_home_path(locale: :en)
     assert_select "#admin-module-results a[href=?]", edit_admin_service_file_path(1, locale: :en)
   end

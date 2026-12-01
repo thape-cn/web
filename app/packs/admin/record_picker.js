@@ -2,22 +2,41 @@ document.querySelectorAll("[data-admin-record-picker]").forEach((picker) => {
   const canonical = picker.querySelector("[data-admin-picker-id]")
   const controls = picker.querySelector("[data-admin-picker-controls]")
   const input = picker.querySelector("[data-admin-picker-search]")
+  const toggle = picker.querySelector("[data-admin-picker-toggle]")
+  const clear = picker.querySelector("[data-admin-picker-clear]")
   const list = picker.querySelector('[role="listbox"]')
   const status = picker.querySelector("[data-admin-picker-status]")
   const label = document.querySelector(`label[for="${canonical.id}"]`)
   let selectedText = input.value
+  let selectedStatus = status.textContent
   let active = -1
   let options = []
   let request = null
   let timer = null
   let generation = 0
+  let restoringFocus = false
+
+  const focusInput = () => {
+    restoringFocus = true
+    input.focus()
+    restoringFocus = false
+  }
+  const showList = (visible) => {
+    list.hidden = !visible
+    input.setAttribute("aria-expanded", String(visible))
+    toggle.setAttribute("aria-expanded", String(visible))
+  }
 
   const close = () => {
     generation += 1
     clearTimeout(timer)
-    request?.abort()
-    list.hidden = true
-    input.setAttribute("aria-expanded", "false")
+    if (request) {
+      request.abort()
+      request = null
+      status.textContent = ""
+    }
+    if (input.value === selectedText) status.textContent = selectedStatus
+    showList(false)
     input.removeAttribute("aria-activedescendant")
     active = -1
   }
@@ -32,22 +51,23 @@ document.querySelectorAll("[data-admin-record-picker]").forEach((picker) => {
   const select = (option) => {
     canonical.value = option.id
     input.value = `${option.label} · #${option.id}`
+    clear.hidden = false
     selectedText = input.value
     input.setCustomValidity("")
-    status.textContent =
+    selectedStatus =
       option.published === null ? "" : option.published ? picker.dataset.published : picker.dataset.unpublished
     canonical.dispatchEvent(new Event("change", { bubbles: true }))
     close()
-    input.focus()
+    focusInput()
   }
   const search = async () => {
+    clearTimeout(timer)
     request?.abort()
     request = new AbortController()
     const current = ++generation
     status.textContent = picker.dataset.loading
     list.replaceChildren()
-    list.hidden = true
-    input.setAttribute("aria-expanded", "false")
+    showList(false)
     input.removeAttribute("aria-activedescendant")
     active = -1
     try {
@@ -76,11 +96,12 @@ document.querySelectorAll("[data-admin-record-picker]").forEach((picker) => {
         item.addEventListener("click", () => select(option))
         list.append(item)
       })
-      list.hidden = options.length === 0
-      input.setAttribute("aria-expanded", String(options.length > 0))
+      showList(options.length > 0)
       status.textContent = options.length ? "" : picker.dataset.empty
     } catch (error) {
       if (error.name !== "AbortError" && current === generation) status.textContent = picker.dataset.failed
+    } finally {
+      if (current === generation) request = null
     }
   }
   controls.hidden = false
@@ -91,16 +112,26 @@ document.querySelectorAll("[data-admin-record-picker]").forEach((picker) => {
   }
   input.addEventListener("input", () => {
     close()
+    clear.hidden = !input.value
     if (!input.value) {
       canonical.value = ""
       selectedText = ""
+      selectedStatus = ""
+      status.textContent = ""
     }
     input.setCustomValidity(input.value === selectedText ? "" : picker.dataset.pending)
     timer = setTimeout(search, 200)
   })
-  input.addEventListener("focus", search)
+  input.addEventListener("focus", () => {
+    if (!restoringFocus) search()
+  })
   input.addEventListener("click", () => {
-    if (list.hidden) search()
+    if (list.hidden && !request) search()
+  })
+  toggle.addEventListener("click", () => {
+    focusInput()
+    if (list.hidden && !request) search()
+    else close()
   })
   input.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -116,14 +147,17 @@ document.querySelectorAll("[data-admin-record-picker]").forEach((picker) => {
       if (active >= 0) select(options[active])
     }
   })
-  picker.querySelector("[data-admin-picker-clear]").addEventListener("click", () => {
+  clear.addEventListener("click", () => {
     canonical.value = ""
     selectedText = ""
+    selectedStatus = ""
     input.value = ""
     input.setCustomValidity("")
     status.textContent = ""
     close()
-    input.focus()
+    focusInput()
+    clear.hidden = true
+    canonical.dispatchEvent(new Event("change", { bubbles: true }))
   })
   picker.addEventListener("focusout", () => {
     setTimeout(() => {

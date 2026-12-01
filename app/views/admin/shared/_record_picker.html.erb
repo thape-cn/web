@@ -4,7 +4,8 @@
   <div data-admin-picker-controls hidden>
     <div class="admin-picker-input">
       <%= search_field_tag nil, selection[:label], id: "#{form.field_id(field)}_search", class: 'admin-input', placeholder: t('admin.record_picker.placeholder'), autocomplete: 'off', role: 'combobox', aria: {autocomplete: 'list', expanded: false, controls: "#{form.field_id(field)}_options"}, data: {admin_picker_search: true} %>
-      <button type="button" class="admin-icon-button" data-admin-picker-clear aria-label="<%= t('admin.record_picker.clear') %>"><%= admin_icon('close') %></button>
+      <button type="button" class="admin-picker-clear" data-admin-picker-clear aria-label="<%= t('admin.record_picker.clear') %>" <%= 'hidden' if selection[:label].blank? %>><%= admin_icon('close-small') %></button>
+      <button type="button" class="admin-picker-toggle" data-admin-picker-toggle aria-label="<%= t('admin.record_picker.toggle') %>" aria-haspopup="listbox" aria-expanded="false" aria-controls="<%= form.field_id(field) %>_options"><%= admin_icon('chevron-down-small') %></button>
     </div>
     <ul id="<%= form.field_id(field) %>_options" class="admin-picker-options" role="listbox" aria-label="<%= admin_field_label(resource, field) %>" hidden></ul>
     <p class="admin-field-hint" role="status" data-admin-picker-status><%= selection[:status] %></p>

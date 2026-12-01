@@ -4,7 +4,7 @@
   <p class="text-sm text-gray-500 mt-1"><%= description %></p>
   <% if local_assigns[:action] %>
     <div class="mt-6">
-      <%= link_to action[:path], class: action[:secondary] ? 'admin-button-secondary' : 'admin-button' do %><%= admin_icon('plus') unless action[:secondary] %><%= action[:label] %><% end %>
+      <%= link_to action[:path], class: action[:secondary] ? 'admin-button-secondary' : 'admin-button admin-button-leading-icon' do %><%= admin_icon('plus') unless action[:secondary] %><%= action[:label] %><% end %>
     </div>
   <% end %>
 </div>

@@ -1,3 +1,5 @@
+import { dismissDialog } from "./dialogs"
+
 // Rails UJS still owns submission, method spoofing, and CSRF. Without this
 // enhancement its original data-confirm behavior remains available.
 const dialog = document.getElementById("admin-confirmation")
@@ -7,7 +9,7 @@ if (dialog && typeof dialog.showModal === "function") {
   const accept = dialog.querySelector("[data-admin-confirm-accept]")
   let pending = null
   let opener = null
-  cancel.addEventListener("click", () => dialog.close())
+  cancel.addEventListener("click", () => dismissDialog(dialog))
   accept.addEventListener("click", () => {
     if (!pending || accept.disabled) return
     accept.disabled = true

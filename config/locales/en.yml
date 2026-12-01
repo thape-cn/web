@@ -46,6 +46,7 @@ en:
     record_picker:
       untitled: "Untitled"
       placeholder: "Search title or enter #ID"
+      toggle: "Show or hide record options"
       clear: "Clear selection"
       loading: "Searching…"
       empty: "No matching records"

@@ -1,3 +1,5 @@
+import { dismissDialog } from "./dialogs"
+
 document.querySelectorAll("[data-admin-alert-dismiss]").forEach((button) => {
   button.hidden = false
   button.addEventListener("click", () => {
@@ -24,7 +26,7 @@ document.querySelectorAll(".admin-dialog").forEach((dialog) => {
       event.clientY < bounds.top ||
       event.clientY > bounds.bottom
     )
-      dialog.close()
+      dismissDialog(dialog)
   })
 })
 

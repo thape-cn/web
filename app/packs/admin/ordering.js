@@ -1,3 +1,5 @@
+import { dismissDialog } from "./dialogs"
+
 const table = document.querySelector("[data-admin-order-table]")
 const form = document.querySelector("[data-admin-drag-form]")
 
@@ -82,7 +84,7 @@ if (table && form) {
       dialog.showModal()
     })
   })
-  dialog.querySelector("[data-admin-order-close]").addEventListener("click", () => dialog.close())
+  dialog.querySelector("[data-admin-order-close]").addEventListener("click", () => dismissDialog(dialog))
   dialog.addEventListener("close", () => {
     if (!activeMenu) return
     activeMenu.appendChild(content.firstElementChild)

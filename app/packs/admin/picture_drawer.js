@@ -1,3 +1,5 @@
+import { dismissDialog } from "./dialogs"
+
 const drawer = document.querySelector("[data-admin-picture-drawer]")
 if (drawer && typeof drawer.showModal === "function") {
   const content = drawer.querySelector("[data-admin-picture-content]")
@@ -42,9 +44,9 @@ if (drawer && typeof drawer.showModal === "function") {
       if (current === generation) content.removeAttribute("aria-busy")
     }
   })
-  drawer.querySelector("[data-admin-picture-close]").addEventListener("click", () => drawer.close())
+  drawer.querySelector("[data-admin-picture-close]").addEventListener("click", () => dismissDialog(drawer))
   drawer.addEventListener("click", (event) => {
-    if (event.target === drawer) drawer.close()
+    if (event.target === drawer) dismissDialog(drawer)
   })
   drawer.addEventListener("close", () => {
     generation += 1

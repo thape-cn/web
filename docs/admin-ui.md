@@ -35,6 +35,7 @@ from `/Users/guochunzhong/git/application-ui-v4/html`:
 | Project categories and team cities              | `forms/checkboxes/03-list-with-checkbox-on-right.html`                                              |
 | File upload areas and local previews            | `forms/form-layouts/01-stacked.html` (cover photo field)                                            |
 | Buttons and native upload buttons               | `elements/buttons/01-primary-buttons.html`, `elements/buttons/02-secondary-buttons.html`            |
+| Actions with a leading icon                     | `elements/buttons/06-buttons-with-leading-icon.html`                                                |
 
 Additional workflows use these references:
 
@@ -152,6 +153,11 @@ Field hints use the template's 14px help text and are linked to their inputs wit
 `aria-describedby`; validation messages are appended without replacing the hint.
 Rich-text enhancement carries both hints and errors to the visible editor.
 
+The desktop and mobile sidebars render each named group as a list, with 4px
+between links and 28px between groups. The header retains its subtle shadow
+at desktop widths. Buttons with leading icons use the reference's 6px icon gap
+and a 2px negative leading margin. Filter chips use its 14px remove glyph.
+
 The header module search and Ctrl/Cmd+K open a native dialog containing the same
 destinations as the sidebar. Search covers Chinese labels, resource keys and
 descriptions locally. Arrow keys select links, Enter opens one, and Escape closes
@@ -162,6 +168,11 @@ Cancel first and replays the Rails UJS action once after confirmation. When
 dialog enhancement is unavailable, Rails UJS shows its native prompt. No Tailwind Plus custom
 elements, CDN scripts or additional JavaScript dependencies are loaded.
 Tab navigation highlights the focused module link as well as arrow-key navigation.
+The mobile sidebar slides from the left and the picture inspector from the right.
+The module palette, ordering and confirmation dialogs fade and move up on phones
+and scale on wider screens. Action menus scale from the top right. Dismissing a
+dialog keeps its content in place through the exit transition before restoring
+focus. Reduced-motion preferences make these changes immediate.
 An empty module search uses the reference's padded icon and message layout.
 Clicking outside module, deletion and ordering panels closes the dialog and
 restores focus to its opener; clicking within a panel keeps it open. Alerts use
@@ -262,7 +273,6 @@ white background. The mobile drawer leaves at least 64px of backdrop visible and
 places its close button outside the dark panel. The 64px brand row remains above
 the scrolling navigation, and the account stays below it. Backdrop, close-button
 and Escape dismissal restore focus; resizing to desktop closes the dialog.
-The header uses the reference's small shadow below the desktop breakpoint.
 Login uses a 480px card with 48px desktop padding; on
 phones the card spans the viewport with 24px side padding and square corners.
 Selects share the template chevron and reserve space for it in editors, list
@@ -359,7 +369,9 @@ status, represented by `null`.
 Selected records load with the form, including unresolved IDs, which remain
 visible and are retained until changed. The enhanced input supports arrows,
 Enter, Escape and clearing; unfinished search text blocks form submission until
-selected or cleared. Empty results and failed requests appear below the field.
+selected or cleared. The trailing chevron toggles results and returns focus to
+the search field. A separate clear button appears when the field has a value.
+Empty results and failed requests appear below the field.
 The original ID input remains usable without JavaScript. No new record validation
 or public publication behavior is introduced.
 

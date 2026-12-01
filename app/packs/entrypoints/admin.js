@@ -1,4 +1,5 @@
 import Rails from "@rails/ujs"
+import { dismissDialog } from "admin/dialogs"
 import "stylesheets/admin/application.scss"
 import "images/logo.svg"
 import "admin/rich_text"
@@ -32,9 +33,9 @@ if (navigation && menuButton) {
     document.body.classList.add("admin-menu-open")
   })
 
-  navigation.querySelector("[data-admin-menu-close]").addEventListener("click", () => navigation.close())
+  navigation.querySelector("[data-admin-menu-close]").addEventListener("click", () => dismissDialog(navigation))
   navigation.addEventListener("click", (event) => {
-    if (event.target === navigation) navigation.close()
+    if (event.target === navigation) dismissDialog(navigation)
   })
   navigation.addEventListener("close", () => {
     menuButton.setAttribute("aria-expanded", "false")
@@ -44,6 +45,6 @@ if (navigation && menuButton) {
 
   // Close the modal when the persistent desktop navigation becomes available.
   window.matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
-    if (event.matches && navigation.open) navigation.close()
+    if (event.matches) dismissDialog(navigation)
   })
 }

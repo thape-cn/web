@@ -46,6 +46,7 @@ cn:
     record_picker:
       untitled: "未填写标题"
       placeholder: "搜索标题或输入 #ID"
+      toggle: "显示或隐藏候选记录"
       clear: "清除选择"
       loading: "正在查找…"
       empty: "没有找到匹配的记录"

@@ -25,6 +25,7 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
       resize_viewport(width, 844)
       click_button "打开管理菜单"
       assert_selector "#admin-navigation[open]"
+      assert_selector ".admin-mobile-menu-panel", style: {transform: "none"}
       assert page.evaluate_script(<<~JS), "Sidebar contents and outside close control should fit at #{width}px"
         (() => {
           const dialog = document.querySelector('#admin-navigation')
@@ -54,11 +55,47 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
     resize_viewport(1100, 844)
     assert_no_selector "#admin-navigation[open]"
     assert_selector ".admin-sidebar a[aria-current='page']", text: "网站管理员"
+    assert_not_equal "none", find(".admin-topbar").style("box-shadow")["box-shadow"]
     assert_not page.evaluate_script("document.body.classList.contains('admin-menu-open')")
+  end
+
+  test "module search finishes dismissal before reopening and respects reduced motion" do
+    click_button "搜索管理模块"
+    assert_selector "#admin-module-search[open]", style: {transform: "none", opacity: "1"}
+    assert page.evaluate_script(<<~JS)
+      (() => {
+        const dialog = document.querySelector('#admin-module-search')
+        dialog.querySelector('[data-admin-switcher-close]').click()
+        dialog.querySelector('[data-admin-switcher-close]').click()
+        return dialog.open && dialog.inert && dialog.getAnimations().length > 0
+      })()
+    JS
+    assert_selector "[data-admin-switcher-open]:focus"
+    click_button "搜索管理模块"
+    assert_selector "#admin-module-query:focus"
+    page.send_keys(:escape)
+    assert_selector "[data-admin-switcher-open]:focus"
+
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [{name: "prefers-reduced-motion", value: "reduce"}])
+    click_button "搜索管理模块"
+    assert page.evaluate_script(<<~JS)
+      (() => {
+        const dialog = document.querySelector('#admin-module-search')
+        const immediate = dialog.getAnimations().length === 0
+        dialog.querySelector('[data-admin-switcher-close]').click()
+        return immediate && !dialog.open && !dialog.inert
+      })()
+    JS
+    assert_selector "[data-admin-switcher-open]:focus"
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
   end
 
   test "mobile filter selects retain list context and leave links usable without JavaScript" do
     visit admin_works_path(q: "reference-no-match", published: "true", city_id: cities(:city_1).id, per_page: 50, locale: :en, page: 2)
+    assert_selector ".admin-page-heading .admin-button-leading-icon", style: {"column-gap" => "6px"}
+    assert_selector ".admin-page-heading .admin-button-leading-icon > svg", style: {"margin-left" => "-2px"}
+    assert_selector ".admin-filter-remove svg[viewBox='0 0 14 14']", style: {width: "14px", height: "14px"}
     [320, 390].each do |width|
       resize_viewport(width, 844)
       assert_no_selector ".admin-filter-tabs"

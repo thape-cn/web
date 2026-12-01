@@ -2,19 +2,27 @@
   <%= image_tag asset_pack_path('static/images/logo.svg'), alt: '天华 TIANHUA · 网站内容管理', class: 'admin-wordmark' %>
 <% end %>
 <nav aria-label="管理菜单" class="admin-navigation">
-  <%= link_to admin_root_path, class: "admin-nav-link #{controller_name == 'dashboard' ? 'admin-nav-active' : ''}", aria: { current: controller_name == 'dashboard' ? 'page' : nil } do %>
-    <%= admin_icon('grid') %><span>工作台</span>
-  <% end %>
-  <% admin_navigation_groups.each do |group| %>
-    <div class="admin-nav-group">
-      <p class="admin-nav-heading"><%= group[:label] %></p>
-      <% group[:resources].each do |resource| %>
-        <%= link_to admin_resource_path(resource), class: "admin-nav-link #{controller_name == resource.key ? 'admin-nav-active' : ''}", aria: { current: controller_name == resource.key ? 'page' : nil } do %>
-          <%= admin_resource_icon(resource) %><span><%= resource.label %></span>
-        <% end %>
+  <ul role="list" class="admin-nav-groups">
+    <li>
+      <%= link_to admin_root_path, class: "admin-nav-link #{controller_name == 'dashboard' ? 'admin-nav-active' : ''}", aria: { current: controller_name == 'dashboard' ? 'page' : nil } do %>
+        <%= admin_icon('grid') %><span>工作台</span>
       <% end %>
-    </div>
-  <% end %>
+    </li>
+    <% admin_navigation_groups.each do |group| %>
+      <li>
+        <p class="admin-nav-heading"><%= group[:label] %></p>
+        <ul role="list" aria-label="<%= group[:label] %>" class="space-y-1">
+          <% group[:resources].each do |resource| %>
+            <li>
+              <%= link_to admin_resource_path(resource), class: "admin-nav-link #{controller_name == resource.key ? 'admin-nav-active' : ''}", aria: { current: controller_name == resource.key ? 'page' : nil } do %>
+                <%= admin_resource_icon(resource) %><span><%= resource.label %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ul>
 </nav>
 <div class="admin-account">
   <span class="admin-avatar" aria-hidden="true"><%= current_admin.name.to_s.first&.upcase %></span>

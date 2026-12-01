@@ -19,7 +19,7 @@
     <div class="admin-actions">
       <% if local_assigns[:badge] %><span class="admin-badge admin-badge-neutral"><%= badge %></span><% end %>
       <% local_assigns.fetch(:actions, []).each do |action| %>
-        <%= link_to action[:path], class: action[:secondary] ? 'admin-button-secondary' : 'admin-button' do %><%= admin_icon(action[:icon]) if action[:icon] %><%= action[:label] %><% end %>
+        <%= link_to action[:path], class: [(action[:secondary] ? 'admin-button-secondary' : 'admin-button'), ('admin-button-leading-icon' if action[:icon])] do %><%= admin_icon(action[:icon]) if action[:icon] %><%= action[:label] %><% end %>
       <% end %>
     </div>
   </div>
