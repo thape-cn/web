@@ -92,12 +92,6 @@
 .admin .admin-nav-active svg {
   @apply text-white;
 }
-.admin .admin-account {
-  @apply flex items-center flex-shrink-0 px-6 py-4 border-t border-gray-800;
-}
-.admin .admin-avatar {
-  @apply flex items-center justify-center w-10 h-10 flex-shrink-0 rounded-full bg-gray-700 text-sm font-semibold text-white;
-}
 .admin .admin-icon-button {
   @apply inline-flex items-center justify-center rounded-md text-gray-500 cursor-pointer;
   min-height: 40px;
@@ -110,20 +104,17 @@
 .admin [data-admin-menu-close] svg {
   @apply w-6 h-6;
 }
-.admin .admin-sidebar .admin-icon-button,
-.admin .admin-mobile-menu .admin-icon-button {
-  @apply text-gray-400;
-}
-.admin .admin-sidebar .admin-icon-button:hover,
-.admin .admin-mobile-menu .admin-icon-button:hover {
-  @apply bg-gray-800 text-white;
-}
 .admin .admin-topbar {
   @apply sticky top-0 z-20 flex items-center justify-between px-4 bg-white border-b border-gray-200 shadow-xs;
   min-height: 64px;
+  gap: 16px;
 }
 .admin .admin-topbar-search {
   @apply flex items-center flex-1 min-w-0;
+}
+.admin .admin-topbar-controls {
+  @apply flex items-center flex-shrink-0;
+  gap: 16px;
 }
 .admin .admin-topbar-divider {
   @apply h-6 w-px flex-shrink-0;
@@ -1338,10 +1329,14 @@
 .admin .admin-filter-mobile select {
   @apply py-2;
 }
-.admin .admin-filter-tabs {
-  @apply flex px-5 border-b border-gray-200;
-  gap: 32px;
+.admin .admin-filter-tabs-scroll {
   overflow-x: auto;
+}
+.admin .admin-filter-tabs {
+  @apply flex px-4 border-b border-gray-200;
+  gap: 32px;
+  min-width: 100%;
+  width: max-content;
 }
 .admin .admin-filter-tabs a {
   @apply inline-flex items-center px-1 py-4 text-sm font-medium text-gray-500 border-b-2 border-transparent;
@@ -1585,10 +1580,10 @@
     gap: 4px;
   }
   .admin .admin-table-metadata {
-    @apply block mt-3 font-normal;
+    @apply block mt-1 font-normal;
   }
   .admin .admin-table-metadata > div + div {
-    @apply mt-3;
+    @apply mt-1;
   }
   .admin .admin-table-metadata dt {
     @apply text-xs text-gray-500;
@@ -1671,6 +1666,10 @@
   }
   .admin .admin-topbar {
     @apply px-6;
+    gap: 24px;
+  }
+  .admin .admin-filter-tabs {
+    @apply px-6;
   }
   .admin .admin-module-search-button {
     @apply flex-1 px-2;
@@ -1680,7 +1679,7 @@
     @apply px-6;
   }
   .admin .admin-page-title {
-    @apply text-3xl tracking-tight;
+    @apply truncate text-3xl tracking-tight;
     line-height: 36px;
   }
   .admin .admin-input,
@@ -1737,7 +1736,7 @@
     @apply p-6;
   }
   .admin .admin-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .admin .admin-form-section {
     @apply p-8;
@@ -1789,8 +1788,11 @@
   .admin .admin-module-search-button kbd {
     @apply block;
   }
-  .admin .admin-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .admin .admin-editor-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin .admin-editor-section > .admin-form-section {
+    grid-column: span 2;
   }
 }
 @screen lg {
@@ -1806,16 +1808,16 @@
   .admin .admin-topbar {
     @apply px-8;
   }
+  .admin .admin-topbar-controls {
+    gap: 24px;
+  }
   .admin .admin-media-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @screen xl {
   .admin .admin-media-grid {
     column-gap: 32px;
-  }
-  .admin .admin-editor-section {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
 // Keep the section descriptions beside their cards when adding a third column.
@@ -1836,7 +1838,7 @@
   .admin .admin-filter-enhanced .admin-filter-mobile {
     @apply block;
   }
-  .admin .admin-filter-enhanced .admin-filter-tabs {
+  .admin .admin-filter-enhanced .admin-filter-tabs-scroll {
     @apply hidden;
   }
   .admin .admin-confirmation-dialog,
@@ -1985,6 +1987,7 @@
 }
 .admin .admin-action-menu {
   @apply relative flex-shrink-0;
+  --admin-menu-gap: 8px;
 }
 .admin .admin-action-menu summary {
   @apply rounded-full text-gray-400;
@@ -1993,6 +1996,10 @@
 .admin .admin-action-menu summary:hover {
   @apply bg-transparent text-gray-600;
 }
+.admin .admin-action-menu summary:focus-visible {
+  outline: 2px solid theme("colors.indigo.600");
+  outline-offset: 2px;
+}
 .admin .admin-action-menu summary::-webkit-details-marker {
   display: none;
 }
@@ -2000,7 +2007,7 @@
   @apply absolute bg-white rounded-md py-1 text-sm;
   z-index: 45;
   right: 0;
-  top: calc(100% + 8px);
+  top: calc(100% + var(--admin-menu-gap));
   width: 224px;
   max-width: calc(100vw - 16px);
   box-shadow:
@@ -2030,6 +2037,46 @@
 }
 .admin .admin-action-menu-items .admin-danger-link:focus-visible {
   @apply text-red-700;
+}
+.admin .admin-account-menu {
+  --admin-menu-gap: 10px;
+}
+.admin .admin-avatar {
+  @apply inline-flex items-center justify-center w-8 h-8 flex-shrink-0 rounded-full bg-gray-50 text-sm font-semibold text-gray-700;
+  outline: 1px solid rgba(0, 0, 0, 0.05);
+  outline-offset: -1px;
+}
+.admin .admin-account-name,
+.admin .admin-account-chevron {
+  @apply hidden;
+}
+.admin .admin-account-menu .admin-action-menu-items {
+  @apply py-2;
+  width: 128px;
+}
+.admin .admin-account-menu .admin-action-menu-items button {
+  @apply px-3 py-1 text-gray-900 leading-6;
+  min-height: 32px;
+}
+.admin .admin-account-menu .admin-action-menu-items button:hover,
+.admin .admin-account-menu .admin-action-menu-items button:focus-visible {
+  @apply bg-gray-50;
+}
+.admin .admin-picture-action-menu summary {
+  min-width: 32px;
+  min-height: 32px;
+}
+.admin .admin-picture-action-menu summary:hover {
+  @apply bg-gray-100 text-gray-500;
+}
+@screen lg {
+  .admin .admin-account-name {
+    @apply block truncate ml-4 text-sm font-semibold text-gray-900 leading-6;
+    max-width: 10rem;
+  }
+  .admin .admin-account-chevron {
+    @apply block ml-2 text-gray-400;
+  }
 }
 .admin .admin-picture-drawer {
   position: fixed;

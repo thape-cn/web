@@ -3,7 +3,7 @@ const position = (menu) => {
   const summary = menu.querySelector("summary")
   const panel = menu.querySelector(".admin-action-menu-items")
   const anchor = summary.getBoundingClientRect()
-  const gap = 8
+  const gap = parseFloat(getComputedStyle(panel).getPropertyValue("--admin-menu-gap")) || 8
   panel.style.position = "fixed"
   panel.style.right = "auto"
   panel.style.left = `${Math.max(8, Math.min(anchor.right - panel.offsetWidth, innerWidth - panel.offsetWidth - 8))}px`

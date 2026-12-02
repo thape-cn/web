@@ -19,6 +19,7 @@ class Admin::RichTextTest < ApplicationSystemTestCase
     end
     visit edit_admin_info_path(info, locale: :cn)
     assert_selector ".simditor-body", count: 1
+    assert_selector ".simditor-toolbar", style: {position: "sticky", top: "72px"}
     assert_selector "textarea#info_introduction"
     assert_no_selector "textarea#info_content", visible: true
     assert_selector '.simditor-body p[style*="text-align: center"]', text: "Legacy content"

@@ -32,14 +32,23 @@
               <%= admin_icon('search') %><span>搜索管理模块</span><kbd aria-hidden="true">Ctrl / ⌘ K</kbd>
             </button>
           </div>
-          <div class="flex items-center flex-shrink-0 ml-3">
+          <div class="admin-topbar-controls">
             <div class="admin-locale" aria-label="内容语言">
               <span class="hidden sm:inline text-xs text-gray-500 mr-2">内容语言</span>
               <% [['cn', '中文'], ['en', 'EN']].each do |locale, label| %>
                 <%= link_to label, admin_locale_path(locale), class: "admin-locale-option #{admin_locale == locale ? 'admin-locale-active' : ''}", aria: { current: admin_locale == locale ? 'true' : nil, label: locale == 'cn' ? '切换中文内容' : 'Switch to English content' } %>
               <% end %>
             </div>
-            <%= link_to '/', target: '_blank', rel: 'noopener', class: 'admin-link hidden sm:inline-flex items-center ml-6 text-sm' do %>访问官网 <%= admin_icon('external', class: 'w-4 h-4 ml-2') %><% end %>
+            <%= link_to '/', target: '_blank', rel: 'noopener', class: 'admin-link hidden sm:inline-flex items-center text-sm whitespace-no-wrap' do %>访问官网 <%= admin_icon('external', class: 'w-4 h-4 ml-2') %><% end %>
+            <span aria-hidden="true" class="admin-topbar-divider hidden lg:block"></span>
+            <% account_trigger = capture do %>
+              <span class="admin-avatar" aria-hidden="true"><%= current_admin.name.to_s.first&.upcase %></span>
+              <span class="admin-account-name" aria-hidden="true"><%= current_admin.name %></span>
+              <%= admin_icon('chevron-down', class: 'admin-account-chevron admin-icon') %>
+            <% end %>
+            <%= render layout: 'admin/shared/action_menu', locals: {label: t('admin.actions.account_menu', name: current_admin.name), trigger: account_trigger, class_name: 'admin-account-menu'} do %>
+              <%= button_to t('admin.actions.sign_out'), admin_logout_path, method: :delete %>
+            <% end %>
           </div>
         </header>
         <main id="main" class="admin-main" tabindex="-1">

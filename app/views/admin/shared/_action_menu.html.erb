@@ -1,4 +1,4 @@
-<details class="admin-action-menu" data-admin-action-menu>
-  <summary class="admin-icon-button" aria-label="<%= label %>"><%= admin_icon('more') %></summary>
+<details class="<%= class_names('admin-action-menu', local_assigns[:class_name]) %>" data-admin-action-menu>
+  <summary class="admin-icon-button" aria-label="<%= label %>"><%= local_assigns[:trigger] || admin_icon('more') %></summary>
   <div class="admin-action-menu-items"><%= yield %></div>
 </details>

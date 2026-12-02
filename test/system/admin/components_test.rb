@@ -70,8 +70,11 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
 
   test "dashboard cards keep reference text rows at narrow desktop and tablet widths" do
     assert_equal "20px", find(".admin-stats").style("margin-top")["margin-top"]
-    [320, 640, 768, 1024, 1280].each do |width|
+    [320, 639, 640, 768, 1024, 1280].each do |width|
       resize_viewport(width, 1000)
+      assert_selector ".admin-stat-card", count: 4
+      columns = page.evaluate_script("getComputedStyle(document.querySelector('.admin-stats')).gridTemplateColumns.split(' ').length")
+      assert_equal((width < 640) ? 1 : 3, columns)
       assert page.evaluate_script(<<~JS), "Dashboard card labels should fit at #{width}px"
         (() => {
           const labels = document.querySelectorAll('.admin-stat-link, .admin-quick-description')
@@ -85,9 +88,9 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       JS
       if width < 1024
         assert_equal "24px", page.evaluate_script("getComputedStyle(document.querySelector('[data-admin-menu-open] svg')).width")
-        assert_selector ".admin-topbar-divider", style: {width: "1px", height: "24px"}
+        assert_selector ".admin-topbar-search .admin-topbar-divider", style: {width: "1px", height: "24px"}
       else
-        assert_no_selector ".admin-topbar-divider"
+        assert_no_selector ".admin-topbar-search .admin-topbar-divider"
       end
       screenshot("dashboard-card-text-#{width}") if [640, 1024].include?(width)
     end
@@ -132,7 +135,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     assert_current_path edit_admin_picture_path(99108, locale: :cn)
   end
 
-  test "picture library shows five by five on desktop and filters remain usable on phones" do
+  test "picture library uses the reference grid and retains its page size and filters" do
     26.times do |index|
       picture = Picture.new(id: 99200 + index)
       picture.save!(validate: false)
@@ -141,21 +144,19 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     visit admin_pictures_path
     resize_viewport(1274, 948)
     assert_selector ".admin-media-grid > li", count: 25
-    assert page.evaluate_script(<<~JS), "The default desktop page should contain five rows of five pictures"
-      (() => {
-        const cards = Array.from(document.querySelectorAll('.admin-media-grid > li'))
-        const rows = new Map()
-        cards.forEach(card => {
-          const top = card.getBoundingClientRect().top
-          rows.set(top, (rows.get(top) || 0) + 1)
-        })
-        return rows.size === 5 && Array.from(rows.values()).every(count => count === 5)
-      })()
-    JS
     screenshot("picture-filters-desktop")
-    [320, 390, 640, 768, 1024, 1274].each do |width|
+    {320 => 2, 639 => 2, 640 => 3, 1023 => 3, 1024 => 4, 1280 => 4}.each do |width, columns|
       resize_viewport(width, 948)
       icon_size = (width < 640) ? "20px" : "16px"
+      column_gap = if width < 640
+        "16px"
+      elsif width < 1280
+        "24px"
+      else
+        "32px"
+      end
+      assert_selector ".admin-media-grid", style: {"column-gap" => column_gap, "row-gap" => "32px"}
+      assert_equal columns, page.evaluate_script("getComputedStyle(document.querySelector('.admin-media-grid')).gridTemplateColumns.split(' ').length")
       assert_selector ".admin-search-icon svg", style: {width: icon_size, height: icon_size}
       assert_selector ".admin-search-input", style: {"padding-left" => (width < 640) ? "40px" : "36px"}
       assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth"), "Picture library should fit at #{width}px"
@@ -764,6 +765,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
         assert_selector ".admin-picture-usage-links a[href*='/admin/infos/#{news.id}/edit']"
         assert_selector "[data-admin-media-placeholder]", text: "暂无图片"
         assert_selector "h3", text: "文件信息"
+        assert_selector ".admin-picture-action-menu summary", style: {width: "32px", height: "32px"}
         if width == 1400
           transitions = page.evaluate_async_script(<<~JS)
             const done = arguments[0]
@@ -1030,7 +1032,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       [390, 768, 1440].each do |width|
         resize_viewport(width, 1000)
         if width < 640
-          assert_selector ".admin-table-metadata"
+          assert_selector ".admin-table-metadata", style: {"margin-top" => "4px"}
           assert_no_selector ".admin-table-secondary"
           assert page.evaluate_script(<<~JS), "Stacked table and controls should fit on phones"
             (() => {

@@ -91,6 +91,38 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
   end
 
+  test "the header account menu fits the reference shell and signs out from the keyboard" do
+    visit admin_users_path
+    [320, 640, 1023, 1024, 1400].each do |width|
+      resize_viewport(width, 844)
+      assert_selector ".admin-topbar .admin-account-menu summary[aria-label='Reference admin的账户菜单']"
+      assert_selector ".admin-avatar", style: {width: "32px", height: "32px"}
+      if width < 1024
+        assert_no_selector ".admin-account-name, .admin-account-chevron"
+      else
+        assert_selector ".admin-topbar-controls .admin-topbar-divider"
+        assert_selector ".admin-account-name", text: "Reference admin"
+        assert_selector ".admin-account-chevron"
+      end
+      assert page.evaluate_script(<<~JS), "Header controls should fit at #{width}px"
+        (() => {
+          const search = document.querySelector('[data-admin-switcher-open]').getBoundingClientRect()
+          const controls = document.querySelector('.admin-topbar-controls').getBoundingClientRect()
+          return search.right <= controls.left && controls.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth
+        })()
+      JS
+      screenshot("account-menu-#{width}") if [320, 1024].include?(width)
+    end
+    find(".admin-account-menu summary").send_keys(:arrow_down)
+    assert_selector ".admin-account-menu button:focus", text: "退出登录"
+    page.send_keys(:escape)
+    assert_no_selector ".admin-account-menu[open]"
+    assert_selector ".admin-account-menu summary:focus"
+    find(".admin-account-menu summary").send_keys(:arrow_down)
+    find(".admin-account-menu button:focus").send_keys(:enter)
+    assert_selector "h1", text: "管理员登录"
+  end
+
   test "mobile filter selects retain list context and leave links usable without JavaScript" do
     visit admin_works_path(q: "reference-no-match", published: "true", city_id: cities(:city_1).id, per_page: 50, locale: :en, page: 2)
     assert_selector ".admin-page-heading .admin-button-leading-icon", style: {"column-gap" => "6px"}
@@ -112,6 +144,15 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
     resize_viewport(640, 844)
     assert_no_selector "[data-admin-filter-select]"
     assert_selector ".admin-filter-tabs a[aria-current='page']", text: "已发布"
+    assert page.evaluate_script(<<~JS), "The current tab underline should overlap the navigation divider"
+      (() => {
+        const nav = document.querySelector('.admin-filter-tabs')
+        const tab = nav.querySelector('[aria-current="page"]')
+        return getComputedStyle(nav.parentElement).overflowX === 'auto' &&
+          getComputedStyle(tab).borderBottomWidth === '2px' &&
+          nav.getBoundingClientRect().bottom === tab.getBoundingClientRect().bottom
+      })()
+    JS
     within(".admin-filter-tabs") { click_link "未发布" }
     assert_selector ".admin-filter-tabs a[aria-current='page']", text: "未发布"
 
@@ -130,6 +171,8 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
     visit admin_info_path(infos(:info_635), locale: :cn)
     [320, 640, 768, 1400].each do |width|
       resize_viewport(width, 1000)
+      overflow = (width < 640) ? "clip" : "ellipsis"
+      assert_selector "h1.admin-page-title[title]", style: {"text-overflow" => overflow}
       assert page.evaluate_script(<<~JS), "Headings and detail cards should match at #{width}px"
         (() => {
           const heading = document.querySelector('.admin-page-heading')
@@ -204,22 +247,28 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
     CityPerson.create!(id: 99601, person: person, city: cities(:city_1))
     [[new_admin_work_path, "#gallery-heading"], [edit_admin_person_path(person), "#city-roles-heading"]].each do |path, heading|
       visit path
-      [390, 640, 1400].each do |width|
+      [390, 639, 640, 767, 768, 1024, 1400, 1600].each do |width|
         resize_viewport(width, 1000)
         assert page.evaluate_script(<<~JS, heading), "Nested editor fields should use the reference spacing at #{width}px"
           (() => {
             const section = document.querySelector(arguments[0]).closest('section')
+            const heading = section.querySelector('.admin-editor-heading').getBoundingClientRect()
+            const card = section.querySelector('.admin-form-section').getBoundingClientRect()
             const fields = section.querySelector('.admin-fields')
             const styles = getComputedStyle(fields)
             const first = fields.children[0].getBoundingClientRect()
             const second = fields.children[1].getBoundingClientRect()
             return styles.columnGap === '24px' && styles.rowGap === '32px' &&
               (innerWidth >= 640 ? Math.abs(first.top - second.top) < 1 : second.top >= first.bottom + 31) &&
+              (innerWidth >= 768 ? Math.abs(heading.top - card.top) < 1 && heading.right < card.left : card.top >= heading.bottom + 31) &&
+              second.right <= card.right &&
               document.documentElement.scrollWidth <= innerWidth
           })()
         JS
-        page.execute_script("document.querySelector(arguments[0]).scrollIntoView({block: 'start'})", heading)
-        screenshot("#{heading.delete_prefix("#")}-#{width}")
+        if [390, 640, 768, 1600].include?(width)
+          page.execute_script("document.querySelector(arguments[0]).scrollIntoView({block: 'start'})", heading)
+          screenshot("#{heading.delete_prefix("#")}-#{width}")
+        end
       end
     end
   end

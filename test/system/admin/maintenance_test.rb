@@ -54,8 +54,8 @@ class Admin::MaintenanceTest < ApplicationSystemTestCase
     assert_selector "h1", text: "官网作品"
     assert_no_selector "dialog[open]"
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "Mobile page should not overflow horizontally"
-    click_button "打开管理菜单"
-    click_button "退出登录"
+    find(".admin-account-menu summary").click
+    within(".admin-account-menu") { click_button "退出登录" }
     assert_selector "h1", text: "管理员登录"
     page.save_screenshot(Rails.root.join("tmp/screenshots/admin/login-mobile.png")) # standard:disable Lint/Debugger
   end

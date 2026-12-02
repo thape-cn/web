@@ -35,6 +35,8 @@ en:
         mobile_image: "Mobile background"
         mobile_image_webp: "Mobile background WEBP"
     actions:
+      account_menu: "Account menu for %{name}"
+      sign_out: "Sign out"
       close: "Close"
       details: "Details"
       edit: "Edit"

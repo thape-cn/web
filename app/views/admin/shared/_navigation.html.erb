@@ -24,8 +24,3 @@
     <% end %>
   </ul>
 </nav>
-<div class="admin-account">
-  <span class="admin-avatar" aria-hidden="true"><%= current_admin.name.to_s.first&.upcase %></span>
-  <div class="min-w-0 flex-1 ml-3"><p class="text-sm font-semibold text-white truncate"><%= current_admin.name %></p><p class="text-xs text-gray-400 mt-1">网站管理员</p></div>
-  <%= button_to admin_logout_path, method: :delete, class: 'admin-icon-button', aria: { label: '退出登录' }, title: '退出登录' do %><%= admin_icon('logout') %><span class="sr-only">退出登录</span><% end %>
-</div>

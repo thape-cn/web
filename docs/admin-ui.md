@@ -133,9 +133,9 @@ file preview without clearing the upload cache or removal checkbox. No file is
 uploaded until the form is saved. The native file input remains available without
 JavaScript, and existing file guidance and server validation still apply.
 
-The picture library accepts `view=grid|list` and defaults to grid. Desktop grids
-use five columns and default to 25 images per page (five rows); smaller screens
-use two or three columns. Search matches literal filenames or an exact picture ID
+The picture library accepts `view=grid|list` and defaults to grid with 25 images
+per page. The grid uses two columns on phones, three from 640px and four from
+1024px. Search matches literal filenames or an exact picture ID
 (with an optional `#`). Filters support file type, saved-content reference status
 and reference module across all content languages. JPG includes JPEG, and file
 types are case-insensitive. Reference filters use `picture_references`; the legacy
@@ -152,6 +152,7 @@ Inline errors also label the visible rich-text editor when a textarea is enhance
 Field hints use the template's 14px help text and are linked to their inputs with
 `aria-describedby`; validation messages are appended without replacing the hint.
 Rich-text enhancement carries both hints and errors to the visible editor.
+The toolbar stays within its editor when scrolling or resizing.
 
 The desktop and mobile sidebars render each named group as a list, with 4px
 between links and 28px between groups. The header retains its subtle shadow
@@ -182,7 +183,7 @@ Editor fields are grouped by `admin_form_sections` into basic information, text,
 media and SEO. Every configured field is retained, including translation scopes,
 upload caches, nested gallery inputs and rich text editor data attributes.
 Section descriptions use one third of the editor row and form cards use two
-thirds from 1280px; descriptions sit above the cards on smaller screens. Fields
+thirds from 768px. Descriptions sit above the cards on smaller screens. Fields
 have a 42rem maximum width, 24px column gaps and 32px row gaps. Short fields use
 two columns from 640px, while textareas span both columns. Form cards have square
 corners on phones and 12px corners from 640px. Chapter links wrap
@@ -194,19 +195,21 @@ namespace, so labels focus that record's fields and saving submits only that
 record. The filter and pagination bars sit separately from the editor cards.
 The shared heading places breadcrumbs with 20px chevrons above the title/action
 row, centers actions beside the title from 768px, and uses a parent back link on
-phones. Header search shows its keyboard shortcut on desktop. The shell uses
-40px vertical content padding and 16px/24px/32px responsive side padding.
+phones. Titles truncate from 640px, with the full text available on hover and to
+assistive technology. Header search shows its keyboard shortcut on desktop. The
+shell uses 40px vertical content padding and 16px/24px/32px responsive side padding.
 Tables use compact interior cells and padded edges. Below 640px, works, people,
 news, publications, portfolios, journals, administrators, cities and branch
 contacts stack all secondary values under the primary name/title as labeled
-metadata. Shared value rendering preserves statuses, previews and file links.
+metadata, with 4px gaps. Shared value rendering preserves statuses, previews and
+file links.
 Only the visible layout participates in keyboard navigation; ordering and action
 controls are rendered once and arranged compactly on phones. From 640px the
 existing columns return. Picture and message tables retain scrolling within
 their cards. Pagination uses arrow buttons and medium-weight record totals on
 desktop; phones show only the Previous/Next text buttons, with 16px side padding.
 Unavailable directions use muted text, a gray background and a lighter inset border.
-Dashboard totals stack on phones and use two or four columns on larger screens.
+Dashboard totals stack on phones and use three columns from 640px.
 
 The HTML references define the light-theme component appearance. The Rails
 adaptations retain their spacing, typography, borders and responsive composition:
@@ -271,8 +274,10 @@ The sidebar uses a 64px brand row, 24px navigation icons, 8px link padding and
 28px gaps between groups. Its active and hover rows use the template's translucent
 white background. The mobile drawer leaves at least 64px of backdrop visible and
 places its close button outside the dark panel. The 64px brand row remains above
-the scrolling navigation, and the account stays below it. Backdrop, close-button
-and Escape dismissal restore focus; resizing to desktop closes the dialog.
+the scrolling navigation. The header account menu uses a 32px initials avatar and
+shows the administrator name and chevron from 1024px. Sign-out uses the existing
+Rails form. Backdrop, close-button and Escape dismissal restore focus. Resizing
+to desktop closes the dialog.
 Login uses a 480px card with 48px desktop padding; on
 phones the card spans the viewport with 24px side padding and square corners.
 Selects share the template chevron and reserve space for it in editors, list
@@ -301,8 +306,7 @@ keep labels and values directly inside each description-list group, with a
 stretched label link so the whole card remains clickable and keyboard accessible.
 
 The header opens a module picker. Language switching and record actions use
-their Rails routes. Four dashboard totals use two or four columns on larger
-screens. A single sticky save bar submits all editor sections and nested
+their Rails routes. A single sticky save bar submits all editor sections and nested
 records together. The admin uses light-theme variants and native controls.
 
 After adding utilities, touch the admin stylesheet. With the dev server running,
@@ -380,10 +384,11 @@ Ordinary navigation renders a full page; same-origin XHR requests render its
 shared details fragment in a native right-side dialog. The inspector shows the
 existing file, filename, ID, extension, timestamps and saved-content references,
 including localized owner-editor links and separate legacy news associations.
-Its action menu opens the original file, edits the picture or uses the existing
-deletion confirmation. Failed image loads use a placeholder; failed detail
-requests display the shared error alert and a link to the same picture’s full
-page. Escape, Close and backdrop dismissal restore focus. Menus support
+The 32px circular trigger opens the action menu with links to view the original
+file and edit the picture, plus the existing deletion action. Failed image loads
+use a placeholder. Failed detail requests display the shared error alert and a
+link to the same picture’s full page. Escape, Close and backdrop dismissal
+restore focus. Menus support
 arrows, Home/End and Escape without closing their parent dialog. No file
 metadata is fetched from external services.
 
@@ -435,7 +440,7 @@ variants above, including their mobile composition and native control states.
 | Area                 | Result                                                                                                                                                                                                                                                                                                                                                      |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shell and navigation | Corrected mobile panel/close-button composition and header shadow. Desktop sidebar dimensions, navigation rows, module palette and editor section links retain their mapped spacing.                                                                                                                                                                        |
-| Dashboard            | Removed the extra module-card outline. Quick links, module headings/navigation and statistics retain their reference typography, gutters and shadows. Four statistics and five picture columns reflect the existing admin content counts.                                                                                                                   |
+| Dashboard            | Removed the extra module-card outline. Quick links, module headings/navigation and statistics retain their reference typography, gutters and shadows. The four statistics use the reference's three-column layout from 640px.                                                                                                                               |
 | Lists and filters    | Corrected mobile filter selection, pagination composition, record-total typography and link hover colors. Resource cards, compact table cells, stacked metadata, filter chips, badges and view groups retain their mapped presentation.                                                                                                                     |
 | Editors and controls | Gallery and city-role fields now share the editor's 640px column breakpoint, 24px column gap and 32px row gap. Corrected wrapped checkbox alignment, disabled checkbox marks, radio legend/dot spacing, upload guidance spacing and translucent form dividers. Inputs, selects, switches, upload buttons and validation keep their shared reference styles. |
 | Headings and details | Actions stack below the title until 768px. Detail headings use 24px vertical padding and a gray-100 divider; descriptions have a 42rem maximum width. Corrected solid navigation/feedback icons and the empty-state create icon. Attachment rows retain their responsive, accessible file links.                                                            |

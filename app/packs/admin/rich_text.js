@@ -26,8 +26,7 @@ document.querySelectorAll("textarea[data-admin-rich-text]").forEach((textarea) =
       "hr",
       "table",
     ],
-    toolbarFloat: true,
-    toolbarFloatOffset: 72,
+    toolbarFloat: false,
     tabIndent: false,
     defaultImage: "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
     upload: {

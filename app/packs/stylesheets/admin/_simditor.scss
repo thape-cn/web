@@ -25,6 +25,9 @@
   max-width: 100%;
 }
 .admin .simditor .simditor-toolbar {
+  position: sticky;
+  top: 72px;
+  z-index: 2;
   border-radius: 6px 6px 0 0;
 }
 .admin .simditor .simditor-toolbar > ul {
@@ -33,9 +36,6 @@
 }
 .admin .simditor .simditor-toolbar > ul > li {
   flex-shrink: 0;
-}
-.admin .simditor .simditor-wrapper.toolbar-floating .simditor-toolbar {
-  z-index: 15;
 }
 .admin .field_with_errors .simditor {
   border-color: theme("colors.red.300");

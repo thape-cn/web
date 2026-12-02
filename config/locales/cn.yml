@@ -35,6 +35,8 @@ cn:
         mobile_image: "手机端背景图"
         mobile_image_webp: "手机端背景图 WEBP"
     actions:
+      account_menu: "%{name}的账户菜单"
+      sign_out: "退出登录"
       close: "关闭"
       details: "详情"
       edit: "编辑"

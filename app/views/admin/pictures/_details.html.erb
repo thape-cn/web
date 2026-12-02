@@ -5,7 +5,7 @@
   </div>
   <div class="flex items-start justify-between mt-4" style="gap: 16px">
     <h2 class="text-base font-semibold break-all"><%= picture.image.identifier.presence || "##{picture.id}" %></h2>
-    <%= render layout: 'admin/shared/action_menu', locals: {label: t('admin.actions.more')} do %>
+    <%= render layout: 'admin/shared/action_menu', locals: {label: t('admin.actions.more'), class_name: 'admin-picture-action-menu'} do %>
       <% if picture.image.url.present? %><%= link_to t('admin.actions.open_original'), picture.image.url, target: '_blank', rel: 'noopener' %><% end %>
       <%= link_to t('admin.actions.edit'), edit_admin_picture_path(picture) %>
       <%= button_to t('admin.actions.delete'), admin_picture_path(picture), method: :delete, class: 'admin-danger-link', data: {admin_delete_confirm: true, confirm: admin_delete_confirmation(@resource, picture)} %>
