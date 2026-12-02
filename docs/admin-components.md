@@ -1,7 +1,7 @@
 # Admin component inventory
 
 The local `application-ui-v4/html` library contains 49 families and 364 HTML
-templates. The admin has explicit source mappings for 34 families (44 variants),
+templates. The admin has explicit source mappings for 34 families (45 variants),
 including native textareas verified in the remaining component audit; 6 more
 have embedded or custom patterns, and 9 remain unused.
 
@@ -24,7 +24,7 @@ and interactions live under the admin pack.
 | `data-display/stats`              |        5 | Adapted — Dashboard totals                                  |
 | `elements/avatars`                |       11 | Adapted — Message sender initials                           |
 | `elements/badges`                 |       16 | Adapted — Status indicators and removable active filters    |
-| `elements/button-groups`          |        5 | Adapted — Ordering arrows and shared list view switches     |
+| `elements/button-groups`          |        5 | Adapted — Ordering arrows, language and list view switches  |
 | `elements/buttons`                |        8 | Adapted — Primary, secondary and upload actions             |
 | `elements/dropdowns`              |        5 | Adapted — Picture and message action menus                  |
 | `feedback/alerts`                 |        6 | Adapted — Flash messages, validation and loading failures   |
@@ -68,13 +68,13 @@ and interactions live under the admin pack.
 
 ## Category radios, mobile tables and headings
 
-| Template                                              | Render location and behavior                                                                                                                                                                                                                                                                                           |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `forms/radio-groups/02-simple-inline-list.html`       | `app/views/admin/shared/_radio_group.html.erb`, dispatched by `_field.html.erb` for people/news `category` and publication `category_status`. The field configuration retains `type: select` and opts into `presentation: radio`; blank choices and stored values are preserved.                                       |
-| `lists/tables/07-with-stacked-columns-on-mobile.html` | `app/views/admin/resources/index.html.erb` and `app/views/admin/shared/_table_value.html.erb`. Works, people, news, publications, portfolios, journals, administrators, cities and branch contacts stack secondary fields below the primary name/title below 640px. Ordering and row actions have one set of controls. |
-| `headings/card-headings/01-simple.html`               | `app/views/admin/shared/_card_heading.html.erb`, used by the dashboard module groups with an h3 and module count.                                                                                                                                                                                                      |
-| `headings/card-headings/05-with-description.html`     | The same card-heading partial, used by resource and message details with an h2 and record/language description.                                                                                                                                                                                                        |
-| `headings/section-headings/04-with-action.html`       | `app/views/admin/shared/_section_heading.html.erb`, used by the homepage carousel editor for its live count, save-time guidance and Add slide button.                                                                                                                                                                  |
+| Template                                              | Render location and behavior                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `forms/radio-groups/02-simple-inline-list.html`       | `app/views/admin/shared/_radio_group.html.erb`, dispatched by `_field.html.erb` for people/news `category` and publication `category_status`. The field configuration retains `type: select` and opts into `presentation: radio`; blank choices and stored values are preserved.                 |
+| `lists/tables/07-with-stacked-columns-on-mobile.html` | `app/views/admin/resources/index.html.erb` and `app/views/admin/shared/_table_value.html.erb`. Resource tables with a primary name or title show secondary fields beneath it on phones, promote one field at 640px and show the full column set at 1024px. Ordering and row actions render once. |
+| `headings/card-headings/01-simple.html`               | `app/views/admin/shared/_card_heading.html.erb`, used by the dashboard module groups with an h3 and module count.                                                                                                                                                                                |
+| `headings/card-headings/05-with-description.html`     | The same card-heading partial, used by resource and message details with an h2 and record/language description.                                                                                                                                                                                  |
+| `headings/section-headings/04-with-action.html`       | `app/views/admin/shared/_section_heading.html.erb`, used by the homepage carousel editor for its live count, save-time guidance and Add slide button.                                                                                                                                            |
 
 All other unused families remain unused; this adoption introduces no new workflows,
 routes, database changes or runtime dependencies. A family marked Adapted uses only

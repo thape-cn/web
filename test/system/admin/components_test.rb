@@ -69,6 +69,14 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
   end
 
   test "dashboard cards keep reference text rows at narrow desktop and tablet widths" do
+    assert_selector ".admin-quick-card h3 a", count: 4
+    assert page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll('.admin-quick-card')).every(card => {
+        const link = card.querySelector('h3 a')
+        const overlay = getComputedStyle(link, '::after')
+        return overlay.position === 'absolute' && overlay.inset === '0px' && link.offsetParent === card
+      })
+    JS
     assert_equal "20px", find(".admin-stats").style("margin-top")["margin-top"]
     [320, 639, 640, 768, 1024, 1280].each do |width|
       resize_viewport(width, 1000)
@@ -114,7 +122,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     visit admin_pictures_path(per_page: 3)
     [99107, 99108].each do |id|
       assert_selector "#record-#{id} .admin-media-title[title]", text: filename
-      assert_equal "#{filename} · 图片 ##{id}", find("#record-#{id} .admin-media-link")["aria-label"]
+      within("#record-#{id}") { assert_link "查看#{filename} · 图片 ##{id}的详情" }
     end
     [320, 390, 1024, 1280].each do |width|
       resize_viewport(width, 1000)
@@ -130,8 +138,11 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       JS
       screenshot("media-filenames-#{width}") if [390, 1280].include?(width)
     end
-    find("#record-99108 .admin-media-link").click
-    assert_selector "h1", text: "图床 · 编辑"
+    find("#record-99108 .admin-media-link").send_keys(:enter)
+    assert_selector "#admin-picture-drawer[open] [data-admin-picture-details]", text: filename
+    page.send_keys(:escape)
+    assert_selector "#record-99108 .admin-media-link:focus"
+    within("#record-99108") { click_link "编辑", exact: true }
     assert_current_path edit_admin_picture_path(99108, locale: :cn)
   end
 
@@ -145,7 +156,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     resize_viewport(1274, 948)
     assert_selector ".admin-media-grid > li", count: 25
     screenshot("picture-filters-desktop")
-    {320 => 2, 639 => 2, 640 => 3, 1023 => 3, 1024 => 4, 1280 => 4}.each do |width, columns|
+    {320 => 2, 639 => 2, 640 => 3, 1023 => 3, 1024 => 4, 1440 => 4}.each do |width, columns|
       resize_viewport(width, 948)
       icon_size = (width < 640) ? "20px" : "16px"
       column_gap = if width < 640
@@ -159,6 +170,14 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       assert_equal columns, page.evaluate_script("getComputedStyle(document.querySelector('.admin-media-grid')).gridTemplateColumns.split(' ').length")
       assert_selector ".admin-search-icon svg", style: {width: icon_size, height: icon_size}
       assert_selector ".admin-search-input", style: {"padding-left" => (width < 640) ? "40px" : "36px"}
+      assert page.evaluate_script(<<~JS), "Select labels should be above their controls at #{width}px"
+        Array.from(document.querySelectorAll('.admin-filter-select')).every(group => {
+          const label = group.querySelector('label').getBoundingClientRect()
+          const select = group.querySelector('select').getBoundingClientRect()
+          return select.top - label.bottom === 8 && select.left === label.left &&
+            (innerWidth >= 640 || select.width === group.parentElement.querySelector('.admin-search-field').clientWidth)
+        })
+      JS
       assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth"), "Picture library should fit at #{width}px"
     end
     resize_viewport(390, 844)
@@ -396,7 +415,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     assert_selector "tbody tr#record-99103"
     click_link "网格", exact: true
     find("#record-99103 .admin-media-link").click
-    assert_selector "h1", text: "图床 · 编辑"
+    assert_selector "#admin-picture-drawer[open] [data-admin-media-placeholder]:not([hidden])"
     visit admin_pictures_path(per_page: 1)
     resize_viewport(390, 844)
     screenshot("media-grid-mobile")
@@ -757,7 +776,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     visit admin_pictures_path
     [1400, 640, 390, 320].each do |width|
       resize_viewport(width, 1000)
-      within("#record-#{picture.id}") { find("[data-admin-picture-open]").click }
+      within("#record-#{picture.id} .admin-row-actions") { find("[data-admin-picture-open]").click }
       assert_selector "#admin-picture-drawer[open] [data-admin-picture-details]"
       within("#admin-picture-drawer") do
         assert_selector ".admin-picture-drawer-shell", style: {transform: "none"}
@@ -806,15 +825,14 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
             const anchor = menu.querySelector('summary').getBoundingClientRect()
             return {width: panel.width, left: panel.left, right: panel.right,
               gap: Math.min(Math.abs(panel.top - anchor.bottom), Math.abs(anchor.top - panel.bottom)),
-              focusColor: getComputedStyle(document.activeElement).backgroundColor,
-              expectedFocusColor: getComputedStyle(document.querySelector('.admin-locale')).backgroundColor}
+              focusColor: getComputedStyle(document.activeElement).backgroundColor}
           })()
         JS
         assert_equal 224, menu_layout["width"]
         assert_operator menu_layout["left"], :>=, 8
         assert_operator menu_layout["right"], :<=, width - 8
         assert_in_delta 8, menu_layout["gap"], 1
-        assert_equal menu_layout["expectedFocusColor"], menu_layout["focusColor"]
+        assert_equal "oklch(0.967 0.003 264.542)", menu_layout["focusColor"]
         if width == 1400
           begin
             page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [{name: "forced-colors", value: "active"}])
@@ -854,7 +872,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     assert_selector "[data-admin-picture-details]"
     assert_no_selector "#admin-picture-drawer"
     visit admin_pictures_path
-    within("#record-#{picture.id}") { find("[data-admin-picture-open]").click }
+    within("#record-#{picture.id} .admin-row-actions") { find("[data-admin-picture-open]").click }
     within("#admin-picture-drawer") do
       assert_selector "[data-admin-picture-details]"
       find("summary").click
@@ -943,7 +961,7 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     page.execute_script("window.fetch = () => new Promise((_resolve, reject) => { window.failPictureRequest = () => reject(new Error('Offline test')) })")
     [1400, 640, 390].each do |width|
       resize_viewport(width, 1000)
-      opener = find("#record-#{picture.id} [data-admin-picture-open]")
+      opener = find("#record-#{picture.id} .admin-media-link")
       details_url = opener[:href]
       opener.click
       within("#admin-picture-drawer") do
@@ -1029,25 +1047,38 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     Admin::Work.translation_class.insert_all!([{id: 99571, work_id: work.id, locale: "cn", project_name: "未发布作品 Mobile work", created_at: Time.current, updated_at: Time.current}])
     [admin_portfolios_path, admin_works_path].each do |path|
       visit path
-      [390, 768, 1440].each do |width|
+      [320, 639, 640, 1023, 1024, 1440].each do |width|
         resize_viewport(width, 1000)
-        if width < 640
+        if width < 1024
           assert_selector ".admin-table-metadata", style: {"margin-top" => "4px"}
           assert_no_selector ".admin-table-secondary"
-          assert page.evaluate_script(<<~JS), "Stacked table and controls should fit on phones"
+          widths = page.evaluate_script(<<~JS)
             (() => {
               const table = document.querySelector('.admin-table-stacked')
               const scroll = table.parentElement
-              return scroll.scrollWidth <= scroll.clientWidth &&
-                Array.from(table.querySelectorAll('td.admin-table-actions, .admin-order-controls')).every(element => {
-                  const bounds = element.getBoundingClientRect()
-                  return bounds.left >= 0 && bounds.right <= innerWidth
-                }) && document.documentElement.scrollWidth <= innerWidth
+              const controls = [...table.querySelectorAll('td.admin-table-actions, .admin-order-controls')]
+              return {table: scroll.scrollWidth, available: scroll.clientWidth, page: document.documentElement.scrollWidth,
+                left: Math.min(...controls.map(el => el.getBoundingClientRect().left)),
+                right: Math.max(...controls.map(el => el.getBoundingClientRect().right))}
             })()
           JS
+          assert_operator widths["table"], :<=, widths["available"], "Table at #{width}px"
+          assert_operator widths["page"], :<=, width
+          assert_operator widths["left"], :>=, 0
+          assert_operator widths["right"], :<=, width
         else
           assert_selector ".admin-table-secondary"
           assert_no_selector ".admin-table-metadata"
+        end
+        within("#record-99571") do
+          value = (path == admin_works_path) ? "未发布" : "Secondary metadata"
+          assert_selector ".admin-table-tablet", text: value, count: 1
+          if width < 640
+            assert_no_selector "td.admin-table-tablet"
+          else
+            assert_selector "td.admin-table-tablet", text: value
+          end
+          assert_link "mobile-report.pdf", href: portfolio.pdf_file.url, count: 1 if path == admin_portfolios_path
         end
         screenshot("stacked-#{path.split("/").last}-#{width}")
       end
@@ -1085,7 +1116,8 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     picture.save!(validate: false)
     picture.update_column(:image, "native-fallback.png")
     visit admin_pictures_path
-    within("#record-#{picture.id}") { find("[data-admin-picture-open]").click }
+    within("#record-#{picture.id}") { find(".admin-media-link").click }
+    assert_current_path admin_picture_path(picture, locale: :cn)
     assert_selector "[data-admin-picture-details]"
     assert_no_selector "#admin-picture-drawer"
 

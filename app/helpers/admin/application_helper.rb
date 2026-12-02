@@ -42,7 +42,6 @@ module Admin::ApplicationHelper
     "message" => "M21 15a3 3 0 0 1-3 3H8l-5 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z M7 8h10 M7 12h6",
     "pin" => "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0",
     "search" => "M16 10a6 6 0 1 0-12 0 6 6 0 0 0 12 0 m-2 4 6 6",
-    "arrow" => "M5 12h14 m-6-6 6 6-6 6",
     "chevron-down" => "m6 9 6 6 6-6",
     "up" => "M12 20V4 m-6 6 6-6 6 6",
     "down" => "M12 4v16 m-6-6 6 6 6-6",
@@ -270,6 +269,14 @@ module Admin::ApplicationHelper
     id = record&.id
     id ||= 1 if resource.singleton? && resource.key == "service_files"
     url_for({controller: "/admin/#{resource.key}", action: action, id: id, only_path: true}.merge(options))
+  end
+
+  def admin_table_column_class(field, primary, tablet)
+    return unless primary
+    return "admin-table-primary" if field == primary
+    return "admin-table-tablet" if field == tablet
+
+    "admin-table-secondary"
   end
 
   def admin_field_label(resource, field)

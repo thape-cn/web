@@ -125,11 +125,15 @@ class Admin::Resource
     (["id"] + fields.keys.reject { |field| %w[password_field file_field text_area multiple].include?(fields[field]["type"]) }.first(5)).uniq
   end
 
-  def mobile_primary_column
+  def stacked_table_columns
     case key
-    when "works" then "project_name"
-    when "infos", "publications", "portfolios", "insights" then "title"
-    when "people", "users", "cities", "map_contacts" then "name"
+    when "works" then %w[project_name published]
+    when "infos" then %w[title category]
+    when "publications", "portfolios", "insights" then %w[title sub_title]
+    when "people" then %w[name category]
+    when "users" then %w[name email]
+    when "cities" then %w[name china_area_name]
+    when "map_contacts" then %w[name long_name]
     end
   end
 end

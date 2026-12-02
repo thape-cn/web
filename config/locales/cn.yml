@@ -58,6 +58,8 @@ cn:
       published: "已发布"
       unpublished: "未发布"
     picture_details:
+      record: "图片 #%{id}"
+      open: "查看%{picture}的详情"
       title: "图片详情"
       information: "文件信息"
       filename: "文件名"

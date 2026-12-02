@@ -23,15 +23,18 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
     @upload_root = Dir.mktmpdir("admin-uploads")
     @original_upload_root = CarrierWave::Uploader::Base.root
     @original_picture_upload_root = PictureUploader.root
+    @original_pdf_upload_root = PdfFileUploader.root
     @original_wallpaper_upload_root = TailHomeWallpaperUploader.root
     CarrierWave::Uploader::Base.root = @upload_root
     PictureUploader.root = @upload_root
+    PdfFileUploader.root = @upload_root
     TailHomeWallpaperUploader.root = @upload_root
   end
 
   teardown do
     CarrierWave::Uploader::Base.root = @original_upload_root
     PictureUploader.root = @original_picture_upload_root
+    PdfFileUploader.root = @original_pdf_upload_root
     TailHomeWallpaperUploader.root = @original_wallpaper_upload_root
     FileUtils.remove_entry(@upload_root) if @upload_root && File.exist?(@upload_root)
   end
@@ -967,7 +970,7 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
     assert_select "input[type='checkbox'][name='work[project_type_ids][]']"
   end
 
-  test "mobile table metadata retains every column and a single set of row controls" do
+  test "stacked tables promote the tablet column and retain every value and row control" do
     sign_in
     %w[works people infos publications portfolios insights users cities map_contacts].each do |key|
       resource = Admin::Resource.new(key)
@@ -979,10 +982,13 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
       end
       get path(resource, :index, nil, per_page: 100)
       assert_response :success
+      tablet_heading = css_select("th.admin-table-tablet").sole.text
       assert_select ".admin-table-stacked #record-#{record.id}" do
         assert_select "td.admin-table-primary", count: 1
         assert_select ".admin-table-metadata > div", count: resource.columns.size - 1
-        assert_select "td.admin-table-secondary", count: resource.columns.size - 1
+        assert_select ".admin-table-metadata .admin-table-tablet dt", text: tablet_heading, count: 1
+        assert_select "td.admin-table-tablet", count: 1
+        assert_select "td.admin-table-secondary", count: resource.columns.size - 2
         assert_select ".admin-row-actions", count: 1
         assert_select ".admin-order-controls", count: resource.ordered? ? 1 : 0
         assert_select ".admin-table-metadata a[href=?]", record.pdf_file.url, text: "mobile-report.pdf" if key == "publications"
@@ -1002,7 +1008,8 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
     assert_select '.admin-media-title[title="component.png"]', text: "component.png"
     assert_select ".admin-media-subtitle", text: "图片 ##{picture.id}"
     assert_select "#record-#{picture.id} [data-confirm=?]", "确认删除「component.png · ##{picture.id}」？此操作不能撤销。"
-    assert_select ".admin-media-preview a.admin-media-link[href=?][aria-label=?]", edit_admin_picture_path(picture), "component.png · 图片 ##{picture.id}"
+    assert_select ".admin-media-preview a[data-admin-picture-open][href=?]", admin_picture_path(picture), text: "查看component.png · 图片 ##{picture.id}的详情"
+    assert_select ".admin-row-actions a[href=?]", edit_admin_picture_path(picture)
     assert_select ".admin-picture-usage a[href=?]", edit_admin_info_path(infos(:info_635))
     assert_select ".admin-picture-usage", text: /关联新闻（新闻 ID）/
     assert_select "#admin-module-search"

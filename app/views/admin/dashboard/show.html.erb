@@ -21,14 +21,13 @@
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <% %w[works infos people publications].each do |key| %>
       <% resource = Admin::Resource.new(key) %>
-      <%= link_to admin_resource_path(resource), class: 'admin-quick-card group' do %>
+      <div class="admin-quick-card">
         <span class="admin-feature-icon"><%= admin_resource_icon(resource) %></span>
         <div class="min-w-0 flex-1">
-          <h3 class="text-sm font-medium text-gray-900"><%= resource.label %></h3>
+          <h3 class="text-sm font-medium text-gray-900"><%= link_to resource.label, admin_resource_path(resource), class: 'admin-quick-link' %></h3>
           <p class="admin-quick-description" title="<%= admin_resource_description(resource) %>"><%= admin_resource_description(resource) %></p>
         </div>
-        <%= admin_icon('arrow', class: 'w-5 h-5 text-gray-400 group-hover:text-indigo-600 flex-shrink-0') %>
-      <% end %>
+      </div>
     <% end %>
   </div>
 </section>

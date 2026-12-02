@@ -58,6 +58,8 @@ en:
       published: "Published"
       unpublished: "Unpublished"
     picture_details:
+      record: "Picture #%{id}"
+      open: "View details for %{picture}"
       title: "Picture details"
       information: "Information"
       filename: "Filename"

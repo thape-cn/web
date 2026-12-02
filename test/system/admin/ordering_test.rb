@@ -79,7 +79,18 @@ class Admin::OrderingTest < ApplicationSystemTestCase
   end
 
   test "drag instructions and handles use the selected language" do
-    visit admin_portfolios_path(locale: :en)
+    I18n.with_locale(:en) do
+      [@first, @second, @third].each { |record| record.update!(title: "English portfolio #{record.id}") }
+    end
+    visit admin_portfolios_path(q: "portfolio", per_page: 25)
+    within(".admin-locale .admin-button-group") { click_link "EN" }
+    assert_selector ".admin-locale .admin-button-current[aria-current='true']", text: "EN"
+    down = find("#record-#{@first.id} button[value='down']")
+    assert_equal({"width" => "36px", "height" => "36px"}, down.style("width", "height"))
+    assert_equal "20px", down.find("svg").style("width")["width"]
+    down.send_keys(:enter)
+    assert_order [@second, @first, @third]
+    assert_equal({"locale" => "en", "per_page" => "25", "q" => "portfolio"}, Rack::Utils.parse_query(URI(page.current_url).query))
     assert_selector "[data-admin-drag-hint]", text: "Drag to reorder"
     assert_selector "[data-admin-drag-handle]", count: 3
     assert_equal "", find("#record-#{@first.id} [data-admin-drag-handle]").text

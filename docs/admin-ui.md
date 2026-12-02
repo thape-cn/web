@@ -4,38 +4,38 @@ All admin modules use the shared Rails views in `app/views/admin` and the
 dedicated `admin` Shakapacker entrypoint. The layout and components are adapted
 from `/Users/guochunzhong/git/application-ui-v4/html`:
 
-| Admin view                                      | Tailwind Plus template                                                                              |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Desktop sidebar, mobile drawer, header          | `application-shells/sidebar/04-dark-sidebar-with-header.html`                                       |
-| Dashboard quick links                           | `lists/grid-lists/04-horizontal-link-cards.html`                                                    |
-| Dashboard module groups                         | `layout/cards/03-card-with-header.html`, `navigation/vertical-navigation/04-with-icons.html`        |
-| Resource lists                                  | `lists/tables/03-simple-in-card.html`                                                               |
-| Editors, SEO, project galleries, city roles     | `forms/form-layouts/04-two-column-with-cards.html`                                                  |
-| Record details and messages                     | `data-display/description-lists/03-left-aligned-in-card.html`                                       |
-| Login                                           | `forms/sign-in-forms/05-simple-card.html`                                                           |
-| Shared page headings and breadcrumbs            | `headings/page-headings/03-with-actions-and-breadcrumbs.html`                                       |
-| Dashboard totals                                | `data-display/stats/03-simple-in-cards.html`                                                        |
-| Searchable module switcher                      | `navigation/command-palettes/08-with-groups.html`                                                   |
-| Numbered list pagination                        | `navigation/pagination/01-card-footer-with-page-buttons.html`                                       |
-| Picture library and nested gallery cards        | `lists/grid-lists/06-images-with-details.html`                                                      |
-| Editor section links                            | `navigation/vertical-navigation/04-with-icons.html`                                                 |
-| Dismissible flash messages and error summaries  | `feedback/alerts/06-with-dismiss-button.html`, `feedback/alerts/02-with-list.html`                  |
-| Inline field errors                             | `forms/input-groups/03-input-with-validation-error.html`                                            |
-| Native selects in editors, filters and ordering | `forms/select-menus/01-simple-native.html`                                                          |
-| Deletion confirmation                           | `overlays/modal-dialogs/05-simple-with-gray-footer.html`                                            |
-| Ordering dialog and arrow controls              | `overlays/modal-dialogs/04-simple-with-dismiss-button.html`, `elements/button-groups/01-basic.html` |
-| Resource list search fields                     | `forms/input-groups/07-input-with-leading-icon.html`                                                |
-| Field help text                                 | `forms/input-groups/02-input-with-label-and-help-text.html`                                         |
-| Native multiline editor fields                  | `forms/textareas/01-simple.html`                                                                    |
-| Empty lists and searches                        | `feedback/empty-states/01-simple.html`                                                              |
-| Status and category filters                     | `navigation/tabs/01-tabs-with-underline.html`                                                       |
-| Removable active filters                        | `elements/badges/07-with-border-remove-button.html`                                                 |
-| Picture and message view switches               | `elements/button-groups/01-basic.html`                                                              |
-| Publication and visibility switches             | `forms/toggles/04-with-left-label-and-description.html`                                             |
-| Project categories and team cities              | `forms/checkboxes/03-list-with-checkbox-on-right.html`                                              |
-| File upload areas and local previews            | `forms/form-layouts/01-stacked.html` (cover photo field)                                            |
-| Buttons and native upload buttons               | `elements/buttons/01-primary-buttons.html`, `elements/buttons/02-secondary-buttons.html`            |
-| Actions with a leading icon                     | `elements/buttons/06-buttons-with-leading-icon.html`                                                |
+| Admin view                                      | Tailwind Plus template                                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Desktop sidebar, mobile drawer, header          | `application-shells/sidebar/04-dark-sidebar-with-header.html`                                           |
+| Dashboard quick links                           | `lists/grid-lists/04-horizontal-link-cards.html`                                                        |
+| Dashboard module groups                         | `layout/cards/03-card-with-header.html`, `navigation/vertical-navigation/04-with-icons.html`            |
+| Resource lists                                  | `lists/tables/03-simple-in-card.html`                                                                   |
+| Editors, SEO, project galleries, city roles     | `forms/form-layouts/04-two-column-with-cards.html`                                                      |
+| Record details and messages                     | `data-display/description-lists/03-left-aligned-in-card.html`                                           |
+| Login                                           | `forms/sign-in-forms/05-simple-card.html`                                                               |
+| Shared page headings and breadcrumbs            | `headings/page-headings/03-with-actions-and-breadcrumbs.html`                                           |
+| Dashboard totals                                | `data-display/stats/03-simple-in-cards.html`                                                            |
+| Searchable module switcher                      | `navigation/command-palettes/08-with-groups.html`                                                       |
+| Numbered list pagination                        | `navigation/pagination/01-card-footer-with-page-buttons.html`                                           |
+| Picture library and nested gallery cards        | `lists/grid-lists/06-images-with-details.html`                                                          |
+| Editor section links                            | `navigation/vertical-navigation/04-with-icons.html`                                                     |
+| Dismissible flash messages and error summaries  | `feedback/alerts/06-with-dismiss-button.html`, `feedback/alerts/02-with-list.html`                      |
+| Inline field errors                             | `forms/input-groups/03-input-with-validation-error.html`                                                |
+| Native selects in editors, filters and ordering | `forms/select-menus/01-simple-native.html`                                                              |
+| Deletion confirmation                           | `overlays/modal-dialogs/05-simple-with-gray-footer.html`                                                |
+| Ordering dialog and arrow controls              | `overlays/modal-dialogs/04-simple-with-dismiss-button.html`, `elements/button-groups/02-icon-only.html` |
+| Resource list search fields                     | `forms/input-groups/07-input-with-leading-icon.html`                                                    |
+| Field help text                                 | `forms/input-groups/02-input-with-label-and-help-text.html`                                             |
+| Native multiline editor fields                  | `forms/textareas/01-simple.html`                                                                        |
+| Empty lists and searches                        | `feedback/empty-states/01-simple.html`                                                                  |
+| Status and category filters                     | `navigation/tabs/01-tabs-with-underline.html`                                                           |
+| Removable active filters                        | `elements/badges/07-with-border-remove-button.html`                                                     |
+| Content language, picture and message switches  | `elements/button-groups/01-basic.html`                                                                  |
+| Publication and visibility switches             | `forms/toggles/04-with-left-label-and-description.html`                                                 |
+| Project categories and team cities              | `forms/checkboxes/03-list-with-checkbox-on-right.html`                                                  |
+| File upload areas and local previews            | `forms/form-layouts/01-stacked.html` (cover photo field)                                                |
+| Buttons and native upload buttons               | `elements/buttons/01-primary-buttons.html`, `elements/buttons/02-secondary-buttons.html`                |
+| Actions with a leading icon                     | `elements/buttons/06-buttons-with-leading-icon.html`                                                    |
 
 Additional workflows use these references:
 
@@ -141,8 +141,9 @@ and reference module across all content languages. JPG includes JPEG, and file
 types are case-insensitive. Reference filters use `picture_references`; the legacy
 news association does not count as a saved-content reference. Filters combine
 without duplicating images and persist through pagination and view changes.
-Thumbnails link to the picture editor, dim on hover and show a focus outline when reached by
-keyboard. Nested gallery previews remain separate from their form controls. Missing or
+Thumbnails open picture details. Their accessible names include the action, filename
+when available, and record ID. Each card has a separate Edit link. Nested gallery
+previews remain separate from their form controls. Missing or
 failed images show a placeholder. Gallery cards retain the existing nested
 attributes, cached uploads, paired JPG/WebP fields and save-time deletion.
 Editor section links are anchors; they do not hide fields or split the form.
@@ -196,25 +197,29 @@ record. The filter and pagination bars sit separately from the editor cards.
 The shared heading places breadcrumbs with 20px chevrons above the title/action
 row, centers actions beside the title from 768px, and uses a parent back link on
 phones. Titles truncate from 640px, with the full text available on hover and to
-assistive technology. Header search shows its keyboard shortcut on desktop. The
-shell uses 40px vertical content padding and 16px/24px/32px responsive side padding.
+assistive technology. Header search shows its keyboard shortcut when the button
+has room for both the label and the shortcut. The shell uses 40px vertical
+content padding and 16px/24px/32px responsive side padding.
 Tables use compact interior cells and padded edges. Below 640px, works, people,
 news, publications, portfolios, journals, administrators, cities and branch
 contacts stack all secondary values under the primary name/title as labeled
 metadata, with 4px gaps. Shared value rendering preserves statuses, previews and
 file links.
 Only the visible layout participates in keyboard navigation; ordering and action
-controls are rendered once and arranged compactly on phones. From 640px the
-existing columns return. Picture and message tables retain scrolling within
+controls are rendered once and arranged compactly on phones. From 640px, works
+show publication status in its own column, people and news show category, and
+publications, portfolios and journals show subtitle. Administrators show email,
+cities show region, and branch contacts show full name. Remaining metadata moves
+into columns at 1024px. Picture and message tables retain scrolling within
 their cards. Pagination uses arrow buttons and medium-weight record totals on
 desktop; phones show only the Previous/Next text buttons, with 16px side padding.
 Unavailable directions use muted text, a gray background and a lighter inset border.
 Dashboard totals stack on phones and use three columns from 640px.
 
-The HTML references define the light-theme component appearance. The Rails
-adaptations retain their spacing, typography, borders and responsive composition:
-quick links use 40px circular icons and bordered horizontal cards; image-library
-thumbnails use a 10:7 crop with details below the image; description lists use
+The HTML references define the light-theme component appearance. Each dashboard
+quick link stretches from its heading across the bordered card and has a 40px
+circular module icon. Image-library thumbnails use a 10:7 crop with details
+below the image. Description lists use
 16px mobile and 24px desktop edge padding. Nested gallery editors retain bordered
 cards and uncropped previews so paired uploads remain visible. Form switches sit
 beside their labels without an extra card, and checkbox lists use top, bottom and
@@ -281,7 +286,9 @@ to desktop closes the dialog.
 Login uses a 480px card with 48px desktop padding; on
 phones the card spans the viewport with 24px side padding and square corners.
 Selects share the template chevron and reserve space for it in editors, list
-filters and ordering dialogs. Checkboxes share rounded borders and explicit
+filters and ordering dialogs. List filter labels sit 8px above their selects.
+Fields use the available width on phones and align along their bottom edges on
+wider screens. Checkboxes share rounded borders and explicit
 checked, indeterminate and disabled styles. Both remain native form controls and
 restore native appearance in forced-color mode. Invalid single-line inputs show
 the template's error icon alongside their existing accessible error messages;
@@ -298,8 +305,9 @@ panel when sorting JavaScript is available. Handles have a translated hover
 tooltip, grab/grabbing cursors and an indigo hover state; the drop line marks the insertion point. Arrow and
 Move controls remain available for keyboard use and moves across pages.
 The close button receives focus first, and Escape or closing restores focus to
-the originating move control. Arrow buttons use inset borders and shared edges;
-the move control uses an SVG chevron. Without native dialog support, the same
+the originating move control. The icon-only group uses 36px buttons with 20px
+up and down arrows, inset borders and shared edges. The move control uses an SVG
+chevron. Without native dialog support, the same
 ordering forms remain available inside the row's details element. The dialog
 retains separate immediate actions for each ordering method. Dashboard totals
 keep labels and values directly inside each description-list group, with a
@@ -405,7 +413,7 @@ mobile/64px desktop backdrop gutter, outside close control and 32px content
 padding. Its preview uses a 10:7 crop; the full-page view keeps the uncropped
 preview and original-file link. Information has a separate heading and divided,
 medium-weight metadata rows. The close control, Escape and backdrop dismissal
-restore focus to the original Details link.
+restore focus to the thumbnail or Details link that opened the inspector.
 
 Both message modules default to `view=inbox`, with `view=table` available.
 The view survives filtering, pagination and content-language changes. Inbox rows

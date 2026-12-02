@@ -33,12 +33,14 @@
             </button>
           </div>
           <div class="admin-topbar-controls">
-            <div class="admin-locale" aria-label="内容语言">
+            <nav class="admin-locale flex items-center" aria-label="内容语言">
               <span class="hidden sm:inline text-xs text-gray-500 mr-2">内容语言</span>
-              <% [['cn', '中文'], ['en', 'EN']].each do |locale, label| %>
-                <%= link_to label, admin_locale_path(locale), class: "admin-locale-option #{admin_locale == locale ? 'admin-locale-active' : ''}", aria: { current: admin_locale == locale ? 'true' : nil, label: locale == 'cn' ? '切换中文内容' : 'Switch to English content' } %>
-              <% end %>
-            </div>
+              <span class="admin-button-group">
+                <% [['cn', '中文'], ['en', 'EN']].each do |locale, label| %>
+                  <%= link_to label, admin_locale_path(locale), class: ['admin-button-secondary', ('admin-button-current' if admin_locale == locale)], aria: { current: admin_locale == locale ? 'true' : nil, label: locale == 'cn' ? '切换中文内容' : 'Switch to English content' } %>
+                <% end %>
+              </span>
+            </nav>
             <%= link_to '/', target: '_blank', rel: 'noopener', class: 'admin-link hidden sm:inline-flex items-center text-sm whitespace-no-wrap' do %>访问官网 <%= admin_icon('external', class: 'w-4 h-4 ml-2') %><% end %>
             <span aria-hidden="true" class="admin-topbar-divider hidden lg:block"></span>
             <% account_trigger = capture do %>

@@ -104,6 +104,12 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
         assert_selector ".admin-account-name", text: "Reference admin"
         assert_selector ".admin-account-chevron"
       end
+      if width == 1024
+        assert_no_selector ".admin-module-search-button kbd"
+        assert find(".admin-module-search-button span").evaluate_script("this.scrollWidth <= this.clientWidth")
+      elsif width == 1400
+        assert_selector ".admin-module-search-button kbd"
+      end
       assert page.evaluate_script(<<~JS), "Header controls should fit at #{width}px"
         (() => {
           const search = document.querySelector('[data-admin-switcher-open]').getBoundingClientRect()
