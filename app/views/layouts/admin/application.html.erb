@@ -9,9 +9,10 @@
     <%= stylesheet_pack_tag 'admin', media: 'all' %>
     <%= javascript_pack_tag 'admin', defer: true %>
   </head>
-  <body class="admin min-h-screen bg-gray-50 text-gray-900 antialiased">
+  <% admin_user = current_admin %>
+  <body class="admin min-h-screen <%= admin_user ? 'bg-white' : 'bg-gray-50' %> text-gray-900 antialiased">
     <a href="#main" class="admin-skip-link">跳转到主要内容</a>
-    <% if current_admin %>
+    <% if admin_user %>
       <aside class="admin-sidebar hidden lg:flex bg-gray-900">
         <%= render 'admin/shared/navigation' %>
       </aside>
@@ -44,11 +45,11 @@
             <%= link_to '/', target: '_blank', rel: 'noopener', class: 'admin-link hidden sm:inline-flex items-center text-sm whitespace-no-wrap' do %>访问官网 <%= admin_icon('external', class: 'w-4 h-4 ml-2') %><% end %>
             <span aria-hidden="true" class="admin-topbar-divider hidden lg:block"></span>
             <% account_trigger = capture do %>
-              <span class="admin-avatar" aria-hidden="true"><%= current_admin.name.to_s.first&.upcase %></span>
-              <span class="admin-account-name" aria-hidden="true"><%= current_admin.name %></span>
+              <span class="admin-avatar" aria-hidden="true"><%= admin_user.name.to_s.first&.upcase %></span>
+              <span class="admin-account-name" aria-hidden="true"><%= admin_user.name %></span>
               <%= admin_icon('chevron-down', class: 'admin-account-chevron admin-icon') %>
             <% end %>
-            <%= render layout: 'admin/shared/action_menu', locals: {label: t('admin.actions.account_menu', name: current_admin.name), trigger: account_trigger, class_name: 'admin-account-menu'} do %>
+            <%= render layout: 'admin/shared/action_menu', locals: {label: t('admin.actions.account_menu', name: admin_user.name), trigger: account_trigger, class_name: 'admin-account-menu'} do %>
               <%= button_to t('admin.actions.sign_out'), admin_logout_path, method: :delete %>
             <% end %>
           </div>

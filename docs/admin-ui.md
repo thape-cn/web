@@ -275,6 +275,8 @@ hit area. The module palette sits 16px/24px/80px below the viewport top, with
 8px gaps between groups. Deletion dialogs use the template's gray backdrop
 and a 24px warning icon.
 
+Authenticated pages use a white background. The desktop sidebar layers 10% black
+over gray-900, and the mobile drawer uses solid gray-900.
 The sidebar uses a 64px brand row, 24px navigation icons, 8px link padding and
 28px gaps between groups. Its active and hover rows use the template's translucent
 white background. The mobile drawer leaves at least 64px of backdrop visible and
@@ -283,8 +285,8 @@ the scrolling navigation. The header account menu uses a 32px initials avatar an
 shows the administrator name and chevron from 1024px. Sign-out uses the existing
 Rails form. Backdrop, close-button and Escape dismissal restore focus. Resizing
 to desktop closes the dialog.
-Login uses a 480px card with 48px desktop padding; on
-phones the card spans the viewport with 24px side padding and square corners.
+The login page has a gray-50 background and a 480px card with 48px desktop
+padding. On phones the card spans the viewport with 24px side padding and square corners.
 Selects share the template chevron and reserve space for it in editors, list
 filters and ordering dialogs. List filter labels sit 8px above their selects.
 Fields use the available width on phones and align along their bottom edges on
@@ -421,8 +423,12 @@ show sender initials, company, timestamp, an escaped two-line message preview,
 existing spam score (or Not scored), details and deletion. Full details and
 Export all CSV retain their existing behavior. Selection never changes exports.
 
-Sender initials are white on gray-500 with a 1px inset outline. The 32px mobile
-avatar uses 14px type and the 40px avatar uses 16px type from 640px.
+The white inbox card has 6px corners and a small shadow. In table view, the card
+also has a 1px outline, with square corners below 640px and 8px corners from 640px.
+Both cards let row action menus extend beyond their edges. Inbox rows use 24px
+horizontal padding, 20px vertical padding and a 16px gap. At every width,
+48px sender avatars show 18px medium-weight white initials with a 28px line
+height on gray-500 and a 1px inset outline.
 Dividers separate adjacent messages. The pagination footer supplies the final border.
 Inbox sender names and two-line previews use the stacked-list reference's 24px
 line height. The cleanup panel places the selection heading above its description

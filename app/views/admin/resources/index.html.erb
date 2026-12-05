@@ -1,6 +1,7 @@
 <% content_for :page_title, @resource.label %>
 <% search_field = @resource.search_field %>
 <% filtered = admin_list_context.slice('q', *@resource.filters.keys).any? %>
+<% message_inbox = @resource.messages? && admin_list_context.fetch('view', 'inbox') == 'inbox' %>
 <% mobile_primary, tablet_column = @resource.stacked_table_columns %>
 <% column_classes = @resource.columns.index_with { |field| admin_table_column_class(field, mobile_primary, tablet_column) } %>
 <%= render 'admin/shared/heading', title: @resource.label, description: admin_resource_description(@resource), breadcrumbs: admin_breadcrumbs(@resource), actions: admin_index_actions(@resource) %>
@@ -14,7 +15,8 @@
     <div data-admin-order-content></div>
   </dialog>
 <% end %>
-<div class="<%= @resource.key == 'seos' ? 'admin-seo-list' : 'admin-panel admin-list-panel overflow-hidden' %> <%= 'admin-message-panel' if @resource.messages? %>">
+<div class="<%= class_names(@resource.key == 'seos' ? 'admin-seo-list' : 'admin-panel admin-list-panel overflow-hidden',
+                           'admin-message-panel' => @resource.messages?, 'admin-message-inbox-panel' => message_inbox) %>">
   <% if @resource.tab_filter %><%= render 'admin/shared/filter_tabs', resource: @resource, field: @resource.tab_filter %><% end %>
   <%= form_with url: admin_resource_path(@resource), method: :get, local: true, class: ['admin-filter-bar', ('admin-picture-filters' if @resource.key == 'pictures')] do |form| %>
     <%= hidden_field_tag :locale, admin_locale %>
@@ -43,7 +45,7 @@
   <% if @records.empty? %>
     <% empty_action = filtered ? {label: '清除筛选', path: admin_clear_filters_path, secondary: true} : (@resource.allows?(:new) ? {label: '新建第一条记录', path: admin_resource_path(@resource, :new)} : nil) %>
     <%= render 'admin/shared/empty_state', icon: filtered ? 'search' : 'folder', title: filtered ? '没有找到匹配的记录' : '暂无记录', description: filtered ? '试试其他关键词或清除筛选条件。' : '此模块的内容会显示在这里。', action: empty_action %>
-  <% elsif @resource.messages? && admin_list_context.fetch('view', 'inbox') == 'inbox' %>
+  <% elsif message_inbox %>
     <%= render 'admin/shared/message_inbox' %>
   <% elsif @resource.key == 'pictures' && admin_list_context.fetch('view', 'grid') == 'grid' %>
     <ul class="admin-media-grid" role="list" aria-label="图片库">

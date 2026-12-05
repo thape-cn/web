@@ -1365,7 +1365,7 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
       model.insert_all!([{id: id, name: "Inbox sender", company: "Company", message: "<script>bad()</script>", spam_score: nil, created_at: Time.current, updated_at: Time.current}])
       resource = Admin::Resource.new((model == GuestMessage) ? "message" : "project_messages")
       get path(resource, :index, nil, locale: :cn)
-      assert_select ".admin-message-inbox #record-#{id}" do
+      assert_select ".admin-message-panel.admin-message-inbox-panel .admin-message-inbox #record-#{id}" do
         assert_select "script", count: 0
         assert_select ".admin-message-preview", text: "<script>bad()</script>"
         assert_select ".admin-badge", text: "尚未评分"
@@ -1373,7 +1373,8 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
       end
       get path(resource, :index, nil, view: :table, per_page: 1, locale: :en)
       assert_select ".admin-message-inbox", count: 0
-      assert_select "table #record-#{id}"
+      assert_select ".admin-message-inbox-panel", count: 0
+      assert_select ".admin-message-panel .admin-table-scroll table #record-#{id}"
       assert_select "input[name='view'][value='table']"
       assert_select ".admin-locale a[href*='view=table'][href*='per_page=1']"
       get path(resource, :index, nil, format: :csv, view: :inbox, per_page: 1)

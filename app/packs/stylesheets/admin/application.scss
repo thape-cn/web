@@ -42,6 +42,7 @@
 .admin .admin-sidebar {
   @apply fixed inset-y-0 left-0 z-30 flex-col bg-gray-900;
   width: 18rem;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1));
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 .admin .admin-brand {
@@ -2170,6 +2171,10 @@
 .admin .admin-message-panel {
   overflow: visible;
 }
+.admin .admin-message-inbox-panel {
+  @apply rounded-md;
+  outline: none;
+}
 .admin .admin-message-selection {
   @apply px-4 py-5 border-t border-b border-gray-200;
 }
@@ -2187,7 +2192,7 @@
   @apply mt-5;
 }
 .admin .admin-message-inbox > li {
-  @apply flex px-4 py-5;
+  @apply flex px-6 py-5;
   gap: 16px;
 }
 .admin .admin-message-inbox > li + li {
@@ -2197,9 +2202,7 @@
   @apply flex-shrink-0 mt-3;
 }
 .admin .admin-message-avatar {
-  @apply flex flex-shrink-0 items-center justify-center rounded-full bg-gray-500 text-white text-base font-medium;
-  width: 40px;
-  height: 40px;
+  @apply flex flex-shrink-0 items-center justify-center w-12 h-12 rounded-full bg-gray-500 text-white text-lg font-medium;
   outline: 1px solid rgba(0, 0, 0, 0.05);
   outline-offset: -1px;
 }
@@ -2251,20 +2254,6 @@
   }
   .admin .admin-message-selection-actions {
     @apply mt-0 flex-shrink-0;
-  }
-  .admin .admin-message-selection,
-  .admin .admin-message-inbox > li {
-    @apply px-6;
-  }
-}
-@media (max-width: 639px) {
-  .admin .admin-message-inbox > li {
-    gap: 12px;
-  }
-  .admin .admin-message-avatar {
-    @apply text-sm;
-    width: 32px;
-    height: 32px;
   }
 }
 @media (forced-colors: active) {

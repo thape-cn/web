@@ -25,7 +25,9 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
       resize_viewport(width, 844)
       click_button "打开管理菜单"
       assert_selector "#admin-navigation[open]"
-      assert_selector ".admin-mobile-menu-panel", style: {transform: "none"}
+      assert_selector "#admin-navigation[open] .admin-mobile-menu-panel", style: {
+        "transform" => "none", "background-color" => "oklch(0.21 0.034 264.665)", "background-image" => "none"
+      }
       assert page.evaluate_script(<<~JS), "Sidebar contents and outside close control should fit at #{width}px"
         (() => {
           const dialog = document.querySelector('#admin-navigation')
@@ -127,6 +129,7 @@ class Admin::ReferenceParityTest < ApplicationSystemTestCase
     find(".admin-account-menu summary").send_keys(:arrow_down)
     find(".admin-account-menu button:focus").send_keys(:enter)
     assert_selector "h1", text: "管理员登录"
+    assert_selector "body.admin", style: {"background-color" => "oklch(0.985 0.002 247.839)"}
   end
 
   test "mobile filter selects retain list context and leave links usable without JavaScript" do

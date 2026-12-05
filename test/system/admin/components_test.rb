@@ -423,10 +423,14 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
   end
 
   test "admin theme and dialog backdrops match the reference states" do
+    assert_selector "body.admin", style: {"background-color" => "rgba(255, 255, 255, 1)"}
     assert_equal "20px", page.evaluate_script("getComputedStyle(document.querySelector('.admin-stat-card dt')).lineHeight")
     assert_equal "36px", page.evaluate_script("getComputedStyle(document.querySelector('.admin-stat-card dd')).lineHeight")
     assert_equal "16px", page.evaluate_script("getComputedStyle(document.querySelector('.admin-eyebrow')).lineHeight")
-    assert_equal "oklch(0.21 0.034 264.665)", page.evaluate_script("getComputedStyle(document.querySelector('.admin-sidebar')).backgroundColor")
+    assert_selector ".admin-sidebar", style: {
+      "background-color" => "oklch(0.21 0.034 264.665)",
+      "background-image" => "linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1))"
+    }
     visit admin_users_path
     assert_equal "oklch(0.511 0.262 276.966)", page.evaluate_script("getComputedStyle(document.querySelector('.admin-button')).backgroundColor")
     within("#record-99102") { click_button "删除" }
@@ -885,17 +889,26 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
 
   test "message inbox and table selection confirm only current page and clear after navigation" do
     ProjectMessage.insert_all!(3.times.map { |i| {id: 99520 + i, name: "Message sender #{i}", company: "Company", message: "<script>unsafe()</script>" * 20, spam_score: i.zero? ? nil : 8, created_at: Time.current, updated_at: Time.current} })
+    card_styles = {
+      "background-color" => "rgba(255, 255, 255, 1)",
+      "box-shadow" => "rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px",
+      "overflow" => "visible"
+    }
     [1400, 640, 390, 320].each do |width|
       resize_viewport(width, 1000)
       visit admin_project_messages_path(per_page: 2)
-      assert_selector ".admin-message-inbox > li", count: 2
+      assert_selector ".admin-message-panel.admin-message-inbox-panel", style: card_styles.merge(
+        "border-radius" => "6px", "outline-style" => "none"
+      )
+      assert_selector ".admin-message-inbox > li", count: 2, style: {
+        "padding" => "20px 24px", "column-gap" => "16px"
+      }
       assert_selector '.admin-view-switch a[aria-current="true"]', text: "收件箱", count: 1
       assert_no_selector ".admin-view-switch svg"
-      avatar_size, font_size = (width < 640) ? %w[32px 14px] : %w[40px 16px]
       assert_selector ".admin-message-avatar", count: 2, style: {
-        "width" => avatar_size, "height" => avatar_size, "font-size" => font_size, "font-weight" => "500",
+        "width" => "48px", "height" => "48px", "font-size" => "18px", "line-height" => "28px", "font-weight" => "500",
         "background-color" => "oklch(0.551 0.027 264.364)", "color" => "rgba(255, 255, 255, 1)",
-        "outline-width" => "1px", "outline-offset" => "-1px"
+        "outline-width" => "1px", "outline-style" => "solid", "outline-color" => "rgba(0, 0, 0, 0.05)", "outline-offset" => "-1px"
       }
       assert_selector ".admin-message-inbox > li:first-child", style: {"border-top-width" => "0px"}
       assert_selector ".admin-message-inbox > li:last-child", style: {"border-top-width" => "1px", "border-bottom-width" => "0px"}
@@ -910,6 +923,24 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
             (innerWidth >= 640 ? actions.left >= description.right + 23 : actions.top >= description.bottom + 19)
         })()
       JS
+      if width == 320
+        within("#record-99522 .admin-action-menu") do
+          find("summary").send_keys(:arrow_down)
+          assert_selector ".admin-action-menu-items button:focus-visible", text: "删除" do |action|
+            action.evaluate_script(<<~JS)
+              (() => {
+                const bounds = this.getBoundingClientRect()
+                const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+                return bounds.left >= 0 && bounds.right <= innerWidth && this.contains(hit)
+              })()
+            JS
+          end
+          assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")
+          page.send_keys(:escape)
+          assert_selector "summary:focus"
+        end
+        assert_no_selector "#record-99522 .admin-action-menu[open]"
+      end
       assert_button "删除所选留言", disabled: true
       find('[data-admin-message-select][value="99522"]').check
       assert_text "已选择 1 条留言"
@@ -930,7 +961,14 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
       assert_equal 3, ProjectMessage.where(id: 99520..99522).count
       click_link "表格", exact: true
       assert_selector '.admin-view-switch a[aria-current="true"]', text: "表格", count: 1
-      assert_selector ".admin-table tbody tr", count: 2
+      table_radius = (width < 640) ? "0px" : "8px"
+      assert_selector ".admin-message-panel:not(.admin-message-inbox-panel)", style: card_styles.merge(
+        "border-radius" => table_radius,
+        "outline-width" => "1px", "outline-style" => "solid", "outline-color" => "rgba(0, 0, 0, 0.05)"
+      )
+      assert_selector ".admin-message-panel .admin-table-scroll", style: {"overflow-x" => "auto"}
+      assert_selector ".admin-table-scroll .admin-table tbody tr", count: 2
+      assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")
       assert_button "删除所选留言", disabled: true
       check "选择本页"
       screenshot("message-table-#{width}")
