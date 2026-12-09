@@ -172,7 +172,7 @@ GEM
       ruby_llm-schema (~> 0)
       zeitwerk (~> 2)
     domain_name (0.7.20261117)
-    drb (2.2.3)
+    drb (2.3.0)
     ed25519 (1.4.0)
     enumize (0.2.1)
       rails (>= 5.0.0)
@@ -180,7 +180,7 @@ GEM
       cgi (>= 0.3.3)
     erubi (1.13.1)
     event_stream_parser (1.0.2)
-    faraday (2.15.1)
+    faraday (2.16.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -250,7 +250,7 @@ GEM
     mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.1202)
+    mime-types-data (3.2026.1209)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     minitest (5.27.0)
@@ -267,11 +267,11 @@ GEM
       timeout
     net-scp (4.2.2)
       net-ssh (>= 2.6.5, < 9.0.0)
-    net-sftp (4.2.0)
+    net-sftp (4.2.1)
       net-ssh (>= 5.0.0, < 9.0.0)
     net-smtp (0.5.2)
       net-protocol
-    net-ssh (8.2.0)
+    net-ssh (8.3.0)
       logger
       openssl (>= 3.2.0)
     netrc (0.11.0)
@@ -374,7 +374,7 @@ GEM
       http-cookie (>= 1.0.2, < 2.0)
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
-    rexml (3.4.6)
+    rexml (3.4.7)
     rubocop (1.91.0)
       json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
@@ -544,4 +544,4 @@ RUBY VERSION
   ruby 3.2.2p53
 
 BUNDLED WITH
-  4.0.23
+  4.1.2
