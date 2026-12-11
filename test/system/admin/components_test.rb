@@ -654,6 +654,20 @@ class Admin::ComponentsTest < ApplicationSystemTestCase
     assert_empty work.reload.project_type_ids
   end
 
+  test "WebP files can be previewed in the library and selected in rich text editors" do
+    visit new_admin_picture_path
+    attach_file "图片", Rails.root.join("app/packs/images/grid-2-1.webp")
+    assert_selector "[data-admin-upload-preview]" do |preview|
+      preview.evaluate_script("this.naturalWidth") > 0
+    end
+
+    visit new_admin_info_path
+    within(".simditor", match: :first) do
+      assert_selector '.menu-item-upload-image input[type="file"][accept*="image/webp"]', visible: :all
+      assert_selector '.btn-upload input[type="file"][accept*="image/webp"]', visible: :all
+    end
+  end
+
   test "upload previews can be cancelled without losing existing files or cached inputs" do
     file = Tempfile.new(["preview", ".png"])
     file.binmode

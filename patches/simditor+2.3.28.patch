@@ -1,0 +1,17 @@
+diff --git a/node_modules/simditor/lib/simditor.js b/node_modules/simditor/lib/simditor.js
+--- a/node_modules/simditor/lib/simditor.js
++++ b/node_modules/simditor/lib/simditor.js
+@@ -4442,5 +4442,5 @@
+           title: _this._t('uploadImage'),
+           multiple: true,
+-          accept: 'image/gif,image/jpeg,image/jpg,image/png,image/svg'
++          accept: 'image/gif,image/jpeg,image/jpg,image/png,image/svg,image/webp,.webp'
+         }).appendTo($uploadItem);
+       };
+@@ -4837,5 +4837,5 @@
+           title: _this._t('uploadImage'),
+           multiple: true,
+-          accept: 'image/gif,image/jpeg,image/jpg,image/png,image/svg'
++          accept: 'image/gif,image/jpeg,image/jpg,image/png,image/svg,image/webp,.webp'
+         }).appendTo($uploadBtn);
+       };

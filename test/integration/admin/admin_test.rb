@@ -1038,6 +1038,26 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
     assert_select ".admin-gallery-grid .admin-media-link", count: 0
   end
 
+  test "the picture library stores WebP uploads and shows them in previews" do
+    sign_in
+    source = Rails.root.join("app/packs/images/grid-2-1.webp")
+    assert_difference "Picture.count", 1 do
+      post admin_pictures_path(locale: :cn), params: {picture: {image: Rack::Test::UploadedFile.new(source, "image/webp")}}
+      assert_response :see_other
+    end
+    picture = Picture.order(:id).last
+    assert_equal "grid-2-1.webp", picture.image.identifier
+    assert_equal "image/webp", picture.image.content_type
+    assert FileUtils.compare_file(source, picture.image.path)
+
+    get admin_pictures_path(locale: :cn, file_type: "webp", q: picture.id.to_s)
+    assert_response :success
+    assert_select "#record-#{picture.id} img[src=?]", picture.image.url
+    get admin_picture_path(picture, locale: :cn), xhr: true
+    assert_response :success
+    assert_select "img[data-admin-media-image][src=?]", picture.image.url
+  end
+
   test "picture search matches literal filenames and exact IDs and combines with file types" do
     sign_in
     pictures = %w[library_100%.PNG library_100_more.png library-cover.JPEG library-cover.JPG library-cover.jpg.backup].map do |filename|
@@ -1130,12 +1150,15 @@ class Admin::AdminTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "editor uploads acquire shared database relationships when their content is saved" do
+  test "WebP editor uploads acquire shared database relationships when their content is saved" do
     sign_in
-    post upload_admin_pictures_path, params: {upload_file: upload("shared.png", "image/png")}
+    source = Rails.root.join("app/packs/images/grid-2-1.webp")
+    post upload_admin_pictures_path, params: {upload_file: Rack::Test::UploadedFile.new(source, "image/webp")}
     assert_response :success
     picture = Picture.order(:id).last
     url = response.parsed_body.fetch("file_path")
+    assert_equal picture.image.url, url
+    assert_match(/\.webp\z/, url)
     assert_empty picture.picture_references
 
     post admin_infos_path, params: {info: attributes_for("infos").merge(content: "<p><img src='#{url}?width=200'></p><img src='#{url}'>")}
